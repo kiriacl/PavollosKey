@@ -18,6 +18,8 @@ Proprietário e auxiliar operam clientes, atendimentos e orçamentos. O propriet
 
 ## Ambiente e execução
 
+O fluxo recomendado agora é `npm.cmd run setup` e `npm.cmd run dev` na raiz, conforme o [README principal](../README.md). Preencha apenas `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` no arquivo `.env.local` da raiz. A configuração Next.js carrega esse ambiente também ao executar comandos dentro de `backend`. Os comandos abaixo descrevem o uso independente; `backend/.env.local` é uma alternativa legada, não uma cópia obrigatória.
+
 Use Node.js 24 ou 26 com npm. A partir da raiz do repositório:
 
 ```powershell

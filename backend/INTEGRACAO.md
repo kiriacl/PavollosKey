@@ -4,6 +4,8 @@ A interface React/Vite usa o prefixo `/api`. O servidor Next.js assume autentica
 
 ## Desenvolvimento na mesma origem
 
+Configuração local pronta: execute `npm.cmd run dev` na raiz. O proxy `/api` já está configurado no Vite e as variáveis são centralizadas em `.env.local` na raiz. O painel inclui um formulário de login quando não consegue carregar o contexto autenticado. Veja o [guia principal](../README.md). As etapas abaixo detalham a integração independente e não exigem duplicar credenciais.
+
 1. Siga o [guia de inicialização](README.md) para iniciar o back-end na porta `3001`.
 2. Na configuração local do Vite, use `VITE_API_BASE_URL=/api` e reinicie o servidor. Configure o proxy de desenvolvimento para encaminhar `/api` ao Next.js. Este é um exemplo para a integrante que mantém a configuração do front-end. Em produção, o proxy do domínio faz o mesmo encaminhamento. [Configuração de proxy do Vite](https://vite.dev/config/server-options#server-proxy)
 

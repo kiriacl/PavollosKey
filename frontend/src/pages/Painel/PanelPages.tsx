@@ -4,6 +4,8 @@ import { StatusLabel } from '../../components/ui/StatusLabel'
 import { usePanelContext } from '../../hooks/usePanelContext'
 import { modules, panelHref } from '../../routes/routes'
 import type { ModuleId } from '../../types/panel'
+import { LoginForm } from '../../components/ui/LoginForm'
+import { usingMocks } from '../../services/http'
 
 export function OverviewPage() {
   const { result, retry } = usePanelContext()
@@ -28,6 +30,7 @@ export function OverviewPage() {
           <button type="button" onClick={retry} className="button button-primary">
             Tentar novamente
           </button>
+          {!usingMocks && <LoginForm onLogin={retry} />}
         </div>
       )}
       {result.status === 'ready' && (

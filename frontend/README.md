@@ -4,6 +4,8 @@ Front-end acadêmico baseado no Chaveiro Fácil. Esta entrega cobre a fundação
 
 ## Executar no PowerShell
 
+**Fluxo atual:** siga o [README principal](../README.md), execute `npm.cmd run setup` e `npm.cmd run dev` na raiz. Todas as dependências visuais agora estão declaradas neste front-end. Vite já encaminha `/api` para a porta 3001 e lê `.env.local` da raiz. A base padrão é `/api`; deixe `VITE_API_BASE_URL` vazia para a demonstração. O painel oferece login pela API e exige conta Auth com perfil ativo. As notas abaixo registram a entrega visual original; os módulos continuam apresentando escopo proposto.
+
 Com as dependências já instaladas, execute o comando abaixo na raiz `PavollosKey` e abra o endereço local exibido pelo Vite. O ambiente usado para verificação tem Node.js 24 e npm 11.
 
 ```powershell

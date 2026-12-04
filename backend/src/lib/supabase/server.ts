@@ -1,15 +1,10 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { supabaseConfig } from './config';
 
 export async function createSupabaseServerClient(responseHeaders: Headers) {
-  const url = process.env.SUPABASE_URL?.trim();
-  if (!url) throw new Error("Configure SUPABASE_URL no back-end.");
-  const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
-
-  if (!publishableKey?.startsWith("sb_publishable_")) {
-    throw new Error("Configure SUPABASE_PUBLISHABLE_KEY com uma chave publicável.");
-  }
+  const { url, key: publishableKey } = supabaseConfig();
 
   const cookieStore = await cookies();
   const deadline = AbortSignal.timeout(15_000);

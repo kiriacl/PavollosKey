@@ -1,4 +1,4 @@
-const configuredBase = (import.meta.env.VITE_API_BASE_URL ?? '').trim()
+const configuredBase = (import.meta.env.VITE_API_BASE_URL ?? '/api').trim()
 const apiBase = configuredBase.replace(/\/+$/, '')
 
 export const usingMocks = configuredBase === ''
@@ -12,6 +12,9 @@ export async function getJson(path: string, signal: AbortSignal): Promise<unknow
     headers: { Accept: 'application/json' },
     signal,
   })
-  if (!response.ok) throw new Error(`Resposta HTTP ${response.status}`)
+  if (!response.ok) {
+    const body = await response.json().catch(() => null)
+    throw new Error(body?.message ?? `Resposta HTTP ${response.status}`)
+  }
   return response.json()
 }
