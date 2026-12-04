@@ -1,9 +1,13 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { productName } from './brand'
 import { PanelLayout } from './components/layout/PanelLayout'
+import { PanelSession } from './components/layout/PanelSession'
 import { LandingPage } from './pages/Landing/LandingPage'
-import { ModulePage, OverviewPage } from './pages/Painel/PanelPages'
+import { OperationsOverview } from './pages/Painel/OperationsOverview'
+import { ModulePage } from './pages/Painel/PanelPages'
 import { modules, parseRoute, sections } from './routes/routes'
 import './App.css'
+import './pages/Painel/operations.css'
 
 function subscribeToLocation(listener: () => void) {
   window.addEventListener('hashchange', listener)
@@ -19,12 +23,12 @@ export default function App() {
       ? modules[route.id].title
       : {
           landing: 'Gestão para chaveiros',
-          overview: 'Visão geral',
+          overview: 'Central de operações',
           missing: 'Página não encontrada',
         }[route.page]
 
   useEffect(() => {
-    document.title = title + ' | PávollosKeys'
+    document.title = route.page === 'landing' ? `${productName} | ${title}` : `${title} | ${productName}`
     const changed = previousHash.current !== hash
     previousHash.current = hash
     const section = sections.find((item) => hash === '#' + item.id)
@@ -36,7 +40,7 @@ export default function App() {
       heading?.setAttribute('tabindex', '-1')
       heading?.focus({ preventScroll: true })
     }
-  }, [hash, title])
+  }, [hash, route.page, title])
 
   return (
     <>
@@ -52,9 +56,13 @@ export default function App() {
       </a>
       {route.page === 'landing' && <LandingPage />}
       {(route.page === 'overview' || route.page === 'module') && (
-        <PanelLayout current={route.page === 'module' ? route.id : undefined}>
-          {route.page === 'module' ? <ModulePage id={route.id} /> : <OverviewPage />}
-        </PanelLayout>
+        <PanelSession>
+          {(profile, signOut) => (
+            <PanelLayout current={route.page === 'module' ? route.id : undefined} profile={profile} onSignOut={signOut}>
+              {route.page === 'module' ? <ModulePage key={route.id} id={route.id} requestId={route.requestId} query={route.query} /> : <OperationsOverview />}
+            </PanelLayout>
+          )}
+        </PanelSession>
       )}
       {route.page === 'missing' && (
         <main className="missing-page" id="conteudo" tabIndex={-1}>

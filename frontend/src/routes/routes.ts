@@ -40,16 +40,16 @@ export const modules: Record<ModuleId, ModuleInfo> = {
     icon: 'quote',
     description: 'Valores apresentados e aprovações.',
     scope: [
-      'Consultar orçamentos',
-      'Exibir serviço, deslocamento e total recebidos da API',
-      'Acompanhar a aprovação',
+      'Criar cotações e versões de orçamento',
+      'Incluir itens e consultar o total calculado',
+      'Registrar a decisão do cliente',
     ],
   },
   servicos: {
     title: 'Serviços',
     icon: 'tools',
     description: 'Acompanhamento dos trabalhos da oficina.',
-    scope: ['Consultar atendimentos', 'Acompanhar serviços em andamento', 'Registrar a conclusão'],
+    scope: ['Consultar ordens de serviço', 'Atribuir e acompanhar a execução', 'Registrar observações e conclusão'],
   },
   estoque: {
     title: 'Estoque',
@@ -65,33 +65,48 @@ export const modules: Record<ModuleId, ModuleInfo> = {
     title: 'Histórico',
     icon: 'history',
     description: 'Consulta de atendimentos anteriores.',
-    scope: ['Consultar solicitações anteriores', 'Revisitar os serviços realizados'],
+    scope: ['Consultar os eventos de um atendimento', 'Consultar as mudanças de uma ordem de serviço'],
   },
   configuracoes: {
     title: 'Configurações',
     icon: 'settings',
     description: 'Dados e preferências do estabelecimento.',
-    scope: ['Consultar os dados do estabelecimento', 'Ajustar preferências conforme as permissões aprovadas'],
+    scope: ['Consultar o estabelecimento e o perfil', 'Vincular colaboradores com o perfil de proprietário'],
   },
 }
 
-export const panelHref = (id?: ModuleId) => (id ? `#/painel/${id}` : '#/painel')
+export const panelHref = (id?: ModuleId, params?: Record<string, string>) => {
+  const query = new URLSearchParams(params).toString()
+  return (id ? `#/painel/${id}` : '#/painel') + (query ? `?${query}` : '')
+}
+export const requestHref = (id: string) => `${panelHref('solicitacoes')}/${encodeURIComponent(id)}`
 
 export const sections = [
   { id: 'inicio', label: 'Início' },
-  { id: 'funcionalidades', label: 'Funcionalidades' },
-  { id: 'projeto', label: 'Sobre o projeto' },
+  { id: 'funcionalidades', label: 'A rotina' },
+  { id: 'atendimento', label: 'A jornada' },
+  { id: 'projeto', label: 'O produto' },
 ] as const
 
 type Route =
-  { page: 'landing' } | { page: 'overview' } | { page: 'module'; id: ModuleId } | { page: 'missing' }
+  { page: 'landing' } | { page: 'overview' } | { page: 'module'; id: ModuleId; requestId?: string; query: URLSearchParams } | { page: 'missing' }
 
 export function parseRoute(hash: string): Route {
   if (!hash.startsWith('#/')) return { page: 'landing' }
-  const path = hash.slice(1).replace(/\/+$/, '')
+  const [segment, search] = hash.slice(1).split('?', 2)
+  const path = segment.replace(/\/+$/, '')
+  const query = new URLSearchParams(search)
   if (!path) return { page: 'landing' }
   if (path === '/painel') return { page: 'overview' }
   const [, parent, id, ...extra] = path.split('/')
-  if (parent === 'painel' && isModuleId(id) && extra.length === 0) return { page: 'module', id }
+  if (parent === 'painel' && isModuleId(id) && extra.length === 0) return { page: 'module', id, query }
+  if (parent === 'painel' && id === 'solicitacoes' && extra.length === 1) {
+    try {
+      const requestId = decodeURIComponent(extra[0])
+      if (requestId.trim() && requestId !== '.' && requestId !== '..') return { page: 'module', id, requestId, query }
+    } catch {
+      return { page: 'missing' }
+    }
+  }
   return { page: 'missing' }
 }

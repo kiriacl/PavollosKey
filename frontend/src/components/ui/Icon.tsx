@@ -59,6 +59,25 @@ const drawings = {
     </>
   ),
   menu: <path d="M3 6h18M3 12h18M3 18h18" />,
+  phone: <path d="M5 3h4l1.5 4.5-2.3 2a12 12 0 0 0 6.3 6.3l2-2.3L21 15v4a2 2 0 0 1-2.2 2A18.4 18.4 0 0 1 3 5.2 2 2 0 0 1 5 3Z" />,
+  arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
+  diagonal: <path d="M6 18 18 6M8 6h10v10" />,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></>,
+  moon: <path d="M21 13.3A9 9 0 0 1 10.7 3 9 9 0 1 0 21 13.3Z" />,
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  check: <path d="m5 12 4 4L19 6" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  search: (
+    <>
+      <circle cx="10.5" cy="10.5" r="5.5" />
+      <path d="m15 15 4.5 4.5" />
+    </>
+  ),
   close: <path d="m6 6 12 12M18 6 6 18" />,
   pause: (
     <>

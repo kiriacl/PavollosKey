@@ -1,0 +1,159 @@
+/* Os componentes usam papéis semânticos. Os temas alteram a paleta em um único lugar. */
+:root {
+  color-scheme: light;
+  --canvas: #f3f4ec;
+  --surface: #fcfcf7;
+  --surface-subtle: #e7eadf;
+  --surface-raised: #fcfcf7;
+  --text: #19241b;
+  --muted: #506153;
+  --border: #d1dacd;
+  --field-border: #748676;
+  --accent: #3a602d;
+  --accent-hover: #294522;
+  --accent-subtle: #e6eedb;
+  --focus: #3a602d;
+  --action: #b9df71;
+  --action-hover: #c9eb92;
+  --action-text: #172416;
+  --action-line: #849e5c;
+  --success: #145744;
+  --success-bg: #e2f3ec;
+  --success-mark: #237c61;
+  --danger: #962b3b;
+  --danger-bg: #fcecef;
+  --danger-mark: #ba4152;
+  --warning: #69450a;
+  --warning-bg: #f8ecd4;
+  --warning-mark: #93651e;
+  --neutral: #4c5b6e;
+  --neutral-bg: #edf1f6;
+  --neutral-mark: #697a90;
+  --chart-accent: #628157;
+
+  --night: #141e16;
+  --night-surface: #1d2a20;
+  --night-line: #3c5141;
+  --night-panel: #25362a;
+  --night-text: #f0f4eb;
+  --night-muted: #b5c8b7;
+  --night-accent-bg: #2d442f;
+  --signal: #b9df71;
+  --radius-control: .4rem;
+  --radius-surface: .65rem;
+  --radius-pill: 99rem;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --touch-target: 2.75rem;
+  --shadow-raised: 0 8px 28px #1c302210;
+  --shadow-dialog: 0 18px 64px #0b180e45;
+  --backdrop: #0a140db0;
+  --motion-fast: 160ms ease;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #101912;
+  --night: #0b110d;
+  --surface: #19251d;
+  --surface-subtle: #202f24;
+  --surface-raised: #242f26;
+  --text: #eff5ed;
+  --muted: #b6c8b9;
+  --border: #435847;
+  --field-border: #758a79;
+  --accent: #c7e992;
+  --accent-hover: #dcefbc;
+  --accent-subtle: var(--night-accent-bg);
+  --focus: #c7e992;
+  --action: #b9df71;
+  --action-hover: #c9eb92;
+  --success: #9ce0c7;
+  --success-bg: #1b3732;
+  --success-mark: #67c9a4;
+  --danger: #ffb4bf;
+  --danger-bg: #432530;
+  --danger-mark: #f3879c;
+  --warning: #ffda92;
+  --warning-bg: #3b3020;
+  --warning-mark: #ebba63;
+  --neutral: #c8d4e2;
+  --neutral-bg: #273445;
+  --neutral-mark: #95aac3;
+  --chart-accent: #a0c784;
+  --shadow-raised: 0 8px 28px #0002;
+}
+
+[data-surface='night'] {
+  color-scheme: dark;
+  --text: var(--night-text);
+  --muted: var(--night-muted);
+  --accent: var(--signal);
+  --accent-hover: #dcefbc;
+  --accent-subtle: var(--night-accent-bg);
+  --focus: var(--signal);
+  --surface: var(--night-surface);
+  --border: var(--night-line);
+  --field-border: #6d856e;
+}
+
+.theme-toggle {
+  color: var(--accent);
+  border-color: var(--border);
+}
+
+.state-box.status-surface {
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--accent);
+  background: var(--surface-subtle);
+  border-radius: var(--radius-control);
+}
+
+[data-state='error'].status-surface {
+  border-inline-start-color: var(--danger-mark);
+  background: var(--danger-bg);
+}
+
+.form-notice,
+.form-error {
+  border: 1px solid;
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+
+.form-notice {
+  margin-bottom: var(--space-4);
+  padding: .85rem var(--space-4);
+  border-color: var(--success-mark);
+  color: var(--success);
+  background: var(--success-bg);
+}
+
+.form-error {
+  padding: .7rem .85rem;
+  border-color: var(--danger-mark);
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.skeleton-lines {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 23rem;
+  margin-block-end: var(--space-3);
+}
+
+.skeleton-lines span {
+  height: .625rem;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+
+.skeleton-lines span:last-child {
+  width: 62%;
+}

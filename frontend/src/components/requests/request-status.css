@@ -1,0 +1,43 @@
+.request-pendente {
+  --request-color: var(--warning-mark);
+  --request-ink: var(--warning);
+  --request-tint: var(--warning-bg);
+}
+
+.request-em_atendimento {
+  --request-color: var(--chart-accent);
+  --request-ink: var(--accent);
+  --request-tint: var(--accent-subtle);
+}
+
+.request-resolvida {
+  --request-color: var(--success-mark);
+  --request-ink: var(--success);
+  --request-tint: var(--success-bg);
+}
+
+.request-cancelada {
+  --request-color: var(--neutral-mark);
+  --request-ink: var(--neutral);
+  --request-tint: var(--neutral-bg);
+}
+
+.request-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--request-tint);
+  color: var(--request-ink);
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+.request-pill i {
+  width: 0.42rem;
+  height: 0.42rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--request-color);
+}

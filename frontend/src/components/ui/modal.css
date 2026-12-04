@@ -1,0 +1,52 @@
+.record-dialog {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface-raised);
+  color: var(--color-ink);
+  width: min(44rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 5rem;
+  box-shadow: var(--shadow-dialog);
+}
+
+.record-dialog::backdrop {
+  background: var(--backdrop);
+}
+
+body:has(.record-dialog[open]) {
+  overflow: hidden;
+}
+
+.record-dialog-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.75rem clamp(0.9rem, 4vw, 1.5rem);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-raised);
+}
+
+.record-dialog-header h2 {
+  font-size: 1.4rem;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.record-dialog-header .icon-button {
+  flex-shrink: 0;
+  border-color: var(--field-border);
+  color: var(--accent);
+}
+
+.record-dialog-body {
+  padding: 1.15rem clamp(0.9rem, 4vw, 1.5rem);
+}
