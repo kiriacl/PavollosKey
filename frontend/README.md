@@ -4,7 +4,7 @@ A interface usa React, TypeScript e Vite. A landing page conta a jornada de um a
 
 ## Executar localmente
 
-Use Node.js 24 e rode os comandos a partir da raiz, no PowerShell.
+Use Node.js 24 e rode os comandos a partir da raiz, no PowerShell. Antes de instalar ou reinstalar, encerre os servidores do projeto com **Ctrl+C** nos respectivos terminais. Confirme que os três comandos de instalação terminaram com sucesso antes de iniciar os servidores.
 
 ```powershell
 npm.cmd ci
@@ -16,16 +16,30 @@ if (!(Test-Path backend/.env.local)) { Copy-Item backend/.env.example backend/.e
 
 Em `backend/.env.local`, configure `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` e `PAVOLLOS_APP_ORIGIN=http://localhost:5173`. O nome do estabelecimento é opcional e vem de `PAVOLLOS_ESTABELECIMENTO`. Preencha os arquivos locais apenas se ainda estiverem vazios ou precisarem de ajustes.
 
-Em dois terminais, a partir da raiz:
+**Terminal 1 — back-end**, na raiz. Mantenha o processo aberto e aguarde o Next.js ficar pronto.
 
 ```powershell
 npm.cmd --prefix backend run dev -- --hostname 127.0.0.1 --port 3001
+```
+
+**Terminal 2 — front-end**, também na raiz.
+
+```powershell
 npm.cmd --prefix frontend run dev
 ```
 
-Abra `http://localhost:5173`. `http://localhost:5173/api/health` verifica o encaminhamento do Vite até o Next.js. Para entrar, use uma conta de teste confirmada no Supabase Auth com perfil ativo. O navegador envia os cookies da sessão para `/api`. Variáveis `VITE_*` são públicas e a única usada aqui é `VITE_API_BASE_URL=/api`.
+Abra `http://localhost:5173`. Com `VITE_API_BASE_URL=/api`, `http://localhost:5173/api/health` verifica o encaminhamento do Vite até o Next.js, mesmo com o Supabase ainda por configurar. Para entrar, use uma conta de teste confirmada no Supabase Auth com perfil ativo. O navegador envia os cookies da sessão para `/api`. Variáveis `VITE_*` são públicas e a única usada aqui é `VITE_API_BASE_URL`.
 
-Para a demonstração em memória, deixe `VITE_API_BASE_URL` vazia ou remova o arquivo local do front-end e reinicie o Vite. A demonstração permite explorar a interface, os gráficos e os formulários de Clientes e Solicitações. Recarregar a página restaura os dados da amostra.
+Se o `npm ci` falhar com `EPERM` ao remover `next-swc*.node` no Windows, pare o Next.js e repita `npm.cmd --prefix backend ci`. Se o arquivo bloqueado for `rolldown*.node`, pare o Vite e repita `npm.cmd --prefix frontend ci`. Uma instalação interrompida do back-end pode deixar o pacote `next` incompleto e causar o erro `Could not find the Next.js package` na inicialização.
+
+Para abrir a demonstração em memória sem editar o `.env.local`, use um terminal do PowerShell separado e abra `http://localhost:5174` depois que o Vite iniciar.
+
+```powershell
+$env:VITE_API_BASE_URL = ' '
+npm.cmd --prefix frontend run dev -- --port 5174
+```
+
+A demonstração permite explorar a interface, os gráficos e os formulários de Clientes e Solicitações. Recarregar a página restaura os dados da amostra.
 
 Em produção, sirva `frontend/dist` com HTTPS e encaminhe `/api/*` ao Next.js no mesmo domínio. Preserve o caminho, o cabeçalho `Origin` e os cookies. Use a origem HTTPS do site em `PAVOLLOS_APP_ORIGIN`. `vite preview` serve o build local para checagem visual.
 
