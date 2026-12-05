@@ -1,13 +1,17 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import { useAsyncData } from '../../hooks/useAsyncData'
 import { useProfile } from '../../hooks/useProfile'
 import { useRequestWrite } from '../../hooks/useRequestWrite'
+import { getVisitOutcome, saveVisitOutcome } from '../../services/history'
 import { usingMocks } from '../../services/http'
 import { closeRequest, updateRequestStatus } from '../../services/requests'
 import type { Client } from '../../types/client'
+import type { VisitOutcome } from '../../types/history'
 import { isRequestStatus, requestOriginLabels, requestStatuses, type ServiceRequest } from '../../types/request'
 import { formatCivilDate, formatTimestamp } from '../../utils/dates'
 import { formatPhone } from '../clients/clientFormat'
 import { OperationForm } from '../ui/OperationForm'
+import { ReadResult } from '../ui/ReadResult'
 import { RecordHistory } from './RecordHistory'
 import { RequestField } from './RequestField'
 import { RequestStatusBadge } from './RequestStatusBadge'
@@ -28,6 +32,8 @@ export function RequestDetails({ request, client, saving, onSaving, onStatusSave
   const formRef = useRef<HTMLFormElement>(null)
   const { problem, setProblem, save } = useRequestWrite(formRef, onSaving, onStatusSaved)
   const profile = useProfile()
+  const canCheckVisit = request.status === 'resolvida'
+    || (request.status === 'cancelada' && (usingMocks || profile?.papel === 'proprietario'))
 
   return (
     <div className="request-details">
@@ -111,6 +117,53 @@ export function RequestDetails({ request, client, saving, onSaving, onStatusSave
           </button>
         </div>
       </form>}
+      {canCheckVisit && (
+        <RequestVisitOutcome id={request.id} saving={saving} onSaving={onSaving}
+          outcome={request.status === 'resolvida' ? 'somente_visita' : 'visita_cancelada'} />
+      )}
     </div>
+  )
+}
+
+const outcomeLabels: Record<VisitOutcome, string> = {
+  somente_visita: 'Somente visita',
+  visita_cancelada: 'Visita cancelada',
+}
+
+function RequestVisitOutcome({ id, outcome, saving, onSaving }: {
+  id: string
+  outcome: VisitOutcome
+  saving: boolean
+  onSaving: (saving: boolean) => void
+}) {
+  const load = useCallback((signal: AbortSignal) => getVisitOutcome(id, signal), [id])
+  const query = useAsyncData(load)
+  const [notice, setNotice] = useState('')
+  if (query.result.status === 'ready' && !query.result.data.pode_registrar && !query.result.data.resultado_visita) return null
+
+  return (
+    <section className="request-visit-outcome" aria-labelledby="request-visit-outcome-heading">
+      <h3 id="request-visit-outcome-heading">Resultado da visita</h3>
+      <p className={notice ? 'form-notice' : 'sr-only'} role="status">{notice}</p>
+      <ReadResult query={query} name="o resultado da visita">
+        {({ resultado_visita: recorded, pode_registrar: canRecord }) => (
+          <>
+            {recorded && <p className="request-visit-label">{outcomeLabels[recorded]}</p>}
+            {canRecord && (
+              <fieldset disabled={saving}>
+                <OperationForm label={recorded ? 'Remover classificação' : `Classificar como ${outcomeLabels[outcome].toLocaleLowerCase('pt-BR')}`}
+                  onBusy={onSaving} run={async () => {
+                    setNotice('')
+                    const updated = await saveVisitOutcome(id, recorded ? null : outcome)
+                    query.updateData(() => updated)
+                    setNotice(updated.resultado_visita ? 'Classificação registrada no histórico.' : 'Classificação removida do histórico.')
+                  }} />
+              </fieldset>
+            )}
+            {usingMocks && <p className="request-note">As alterações da demonstração são descartadas ao recarregar a página.</p>}
+          </>
+        )}
+      </ReadResult>
+    </section>
   )
 }

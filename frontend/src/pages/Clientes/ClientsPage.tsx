@@ -3,6 +3,7 @@ import { ClientDialog, type ClientSelection } from '../../components/clients/Cli
 import { ClientTable } from '../../components/clients/ClientTable'
 import { DataState } from '../../components/ui/DataState'
 import { Icon } from '../../components/ui/Icon'
+import { ModuleHeading } from '../../components/ui/ModuleHeading'
 import { useClients } from '../../hooks/useClients'
 import { panelHref, parseRoute } from '../../routes/routes'
 import { usingMocks } from '../../services/http'
@@ -62,11 +63,8 @@ export function ClientsPage({ create = false }: { create?: boolean }) {
 
   return (
     <div className="clients-page">
-      <div className="panel-intro clients-intro">
-        <div>
-          <h1 ref={headingRef} tabIndex={-1}>Clientes</h1>
-          {usingMocks && <p className="client-note">As alterações da demonstração são descartadas ao recarregar a página.</p>}
-        </div>
+      <ModuleHeading title="Clientes" icon="users" headingRef={headingRef}
+        description="Consulte contatos e acompanhe o histórico de atendimento.">
         <button
           ref={newClientRef}
           type="button"
@@ -76,7 +74,7 @@ export function ClientsPage({ create = false }: { create?: boolean }) {
         >
           <Icon name="plus" size={19} /> Novo cliente
         </button>
-      </div>
+      </ModuleHeading>
 
       <p className={notice ? 'form-notice' : 'sr-only'} role="status">{notice}</p>
 
@@ -92,15 +90,18 @@ export function ClientsPage({ create = false }: { create?: boolean }) {
         />
       )}
       {clients.status === 'ready' && (
-        <section className="clients-list" aria-labelledby="client-list-title">
+        <section className="clients-list module-surface" aria-labelledby="client-list-title">
           <div className="clients-list-tools">
-            <h2 id="client-list-title" ref={listTitleRef} tabIndex={-1}>{total}</h2>
+            <div className="module-list-heading">
+              <h2 id="client-list-title" ref={listTitleRef} tabIndex={-1}>Carteira de clientes</h2>
+              <span className="module-count">{total}</span>
+            </div>
             {clients.total > 0 && (
               <label className="client-search">
-                Nome ou telefone
+                Buscar cliente
                 <span>
                   <Icon name="search" size={18} />
-                  <input type="search" ref={searchRef} value={clients.search}
+                  <input type="search" placeholder="Nome ou telefone" ref={searchRef} value={clients.search}
                     onChange={(event) => clients.changeSearch(event.target.value)} />
                 </span>
               </label>
@@ -110,7 +111,7 @@ export function ClientsPage({ create = false }: { create?: boolean }) {
             <ClientTable clients={clients.items} onView={(id) => open({ mode: 'view', id })}
               onEdit={(id) => open({ mode: 'edit', id })} />
           )}
-          <div className={listMessage ? 'clients-list-footer' : 'sr-only'}>
+          <div className={listMessage ? 'module-list-footer' : 'sr-only'}>
             <p className="client-note" role="status">{listMessage}</p>
             {clients.total > 0 && clients.matchedTotal === 0 && (
               <button className="text-link" type="button" onClick={() => {
@@ -119,16 +120,17 @@ export function ClientsPage({ create = false }: { create?: boolean }) {
               }}>Limpar pesquisa</button>
             )}
             {clients.lastPage > 1 && (
-              <nav className="clients-pagination" aria-label="Páginas de clientes">
-                <button type="button" className="clients-secondary" aria-disabled={clients.page === 1}
+              <nav className="module-pagination" aria-label="Páginas de clientes">
+                <button type="button" aria-disabled={clients.page === 1}
                   onClick={() => changePage(clients.page - 1)}>Anterior</button>
-                <button type="button" className="clients-secondary" aria-disabled={clients.page === clients.lastPage}
+                <button type="button" aria-disabled={clients.page === clients.lastPage}
                   onClick={() => changePage(clients.page + 1)}>Próxima</button>
               </nav>
             )}
           </div>
         </section>
       )}
+      {usingMocks && <p className="module-mode-note">As alterações da demonstração são descartadas ao recarregar a página.</p>}
 
       {selection && clients.status === 'ready' && (
         <ClientDialog selection={selection} onSaved={saved} onDismiss={dismiss}

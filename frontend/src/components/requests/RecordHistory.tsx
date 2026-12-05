@@ -15,7 +15,7 @@ export function RecordHistory({ recordId, order = false }: { recordId: string; o
   return (
     <ReadResult query={query} name="os eventos">
       {(events) => events.length ? (
-        <ul className="operation-list">
+        <ul className="operation-list record-timeline">
           {events.map((event) => (
             <li key={event.id}>
               <time dateTime={event.ocorrido_em}>{formatTimestamp(event.ocorrido_em)}</time>

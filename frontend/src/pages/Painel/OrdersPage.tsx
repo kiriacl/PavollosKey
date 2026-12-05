@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react'
 import { RecordHistory } from '../../components/requests/RecordHistory'
+import { Icon } from '../../components/ui/Icon'
+import { OperationHeading } from '../../components/ui/ModuleHeading'
 import { OperationForm } from '../../components/ui/OperationForm'
 import { ReadResult } from '../../components/ui/ReadResult'
 import { useAsyncData } from '../../hooks/useAsyncData'
@@ -12,30 +14,39 @@ import { formatTimestamp } from '../../utils/dates'
 export function OrdersPage({ initialOrder = '' }: { initialOrder?: string }) {
   const query = useAsyncData(listOrders)
   const [orderId, setOrderId] = useState(initialOrder)
+  const hasOrders = query.result.status === 'ready' && query.result.data.length > 0
   return (
-    <div className="operation-grid">
-      <section className="dashboard-card operation-card">
-        <h2>Ordens de serviço</h2>
+    <div className="operation-grid order-workspace">
+      <section className="operation-card order-queue">
+        <OperationHeading title="Fila de serviços" icon="tools" />
         <ReadResult query={query} name="as ordens de serviço">
           {(orders) => orders.length ? (
-            <label className="operation-select">Ordem
-              <select value={orderId} onChange={(event) => setOrderId(event.target.value)}>
-                <option value="">Selecione uma ordem</option>
-                {orders.map((order) => (
-                  <option key={order.id} value={order.id}>
-                    {order.cliente.nome} · {order.escopo} · {orderStatusLabels[order.status]}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <ul className="order-queue-list">
+              {orders.map((order) => (
+                <li key={order.id}>
+                  <button type="button" aria-pressed={order.id === orderId}
+                    onClick={() => setOrderId((selected) => selected === order.id ? '' : order.id)}>
+                    <span className="order-queue-label"><strong>{order.escopo}</strong><span>{order.cliente.nome}</span></span>
+                    <Icon name="arrow" size={16} />
+                    <OrderStatus status={order.status} />
+                  </button>
+                </li>
+              ))}
+            </ul>
           ) : <p>Nenhuma ordem de serviço disponível.</p>}
         </ReadResult>
       </section>
-      {orderId && <OrderDetails key={orderId} id={orderId} onChange={(saved) =>
+      {orderId ? <OrderDetails key={orderId} id={orderId} onChange={(saved) =>
         query.updateData((orders) => orders.map((order) => order.id === saved.id ? saved : order))
-      } />}
+      } /> : hasOrders && (
+        <p className="operation-card operation-empty"><Icon name="tools" size={25} />Selecione uma ordem para ver os detalhes e acompanhar a execução.</p>
+      )}
     </div>
   )
+}
+
+function OrderStatus({ status }: { status: Order['status'] }) {
+  return <span className="operation-status" data-status={status}>{orderStatusLabels[status]}</span>
 }
 
 function OrderDetails({ id, onChange }: { id: string; onChange: (order: Order) => void }) {
@@ -53,22 +64,22 @@ function OrderDetails({ id, onChange }: { id: string; onChange: (order: Order) =
   }
 
   return (
-    <section className="dashboard-card operation-card">
-      <h2>Detalhes da ordem</h2>
-      <p role="status">{notice}</p>
+    <section className="operation-card">
+      <OperationHeading title="Detalhes da ordem" icon="requests" />
+      <p className={notice ? 'form-notice' : 'sr-only'} role="status">{notice}</p>
       <ReadResult query={query} name="a ordem">
         {(order) => (
           <>
-            <dl className="request-details-grid">
+            <dl className="operation-details-grid">
               <div><dt>Cliente</dt><dd>{order.cliente.nome}</dd></div>
               <div><dt>Telefone</dt><dd>{order.cliente.telefone || 'Não informado'}</dd></div>
-              <div><dt>Status</dt><dd>{orderStatusLabels[order.status]}</dd></div>
+              <div><dt>Status</dt><dd><OrderStatus status={order.status} /></dd></div>
               <div><dt>Criação</dt><dd>{formatTimestamp(order.criado_em)}</dd></div>
               <div><dt>Local de execução</dt><dd>{order.local_execucao || 'Não informado'}</dd></div>
               <div><dt>Técnico atribuído</dt><dd>{order.tecnico_id || 'Aguardando atribuição'}</dd></div>
-              <div><dt>Escopo</dt><dd>{order.escopo}</dd></div>
-              {order.observacao_execucao && <div><dt>Observação de execução</dt><dd>{order.observacao_execucao}</dd></div>}
-              {order.motivo_cancelamento && <div><dt>Motivo do cancelamento</dt><dd>{order.motivo_cancelamento}</dd></div>}
+              <div className="operation-detail-wide"><dt>Escopo</dt><dd>{order.escopo}</dd></div>
+              {order.observacao_execucao && <div className="operation-detail-wide"><dt>Observação de execução</dt><dd>{order.observacao_execucao}</dd></div>}
+              {order.motivo_cancelamento && <div className="operation-detail-wide"><dt>Motivo do cancelamento</dt><dd>{order.motivo_cancelamento}</dd></div>}
             </dl>
             <div key={revision}>
               {profile?.papel === 'proprietario' && !['concluida', 'cancelada'].includes(order.status) && (

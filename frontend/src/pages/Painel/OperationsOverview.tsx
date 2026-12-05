@@ -3,33 +3,35 @@ import { DashboardCharts } from '../../components/dashboard/DashboardCharts'
 import { RecentRequests } from '../../components/dashboard/RecentRequests'
 import { RequestStatusBadge } from '../../components/requests/RequestStatusBadge'
 import { DataState } from '../../components/ui/DataState'
-import { Icon } from '../../components/ui/Icon'
+import { Icon, type IconName } from '../../components/ui/Icon'
 import { useAsyncData } from '../../hooks/useAsyncData'
 import { useDashboard } from '../../hooks/useDashboard'
 import { useProfile } from '../../hooks/useProfile'
-import { workActions } from '../../routes/panelNavigation'
+import { workActions, type WorkLink } from '../../routes/panelNavigation'
 import { panelHref, requestHref } from '../../routes/routes'
 import { budgetQuoteLimit, budgetRequestLimit, listPendingDecisions } from '../../services/dashboard'
 import { usingMocks } from '../../services/http'
 import { orderStatusLabels, type Order } from '../../services/operations'
 import type { DashboardRequest } from '../../types/dashboard'
 import { formatCivilDate } from '../../utils/dates'
+import './dashboard.css'
 import './workbench.css'
 
 type Snapshot = Extract<ReturnType<typeof useDashboard>['result'], { status: 'ready' }>['data']
 const currentDate = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo',
 })
+const numberFormat = new Intl.NumberFormat('pt-BR')
 
-function QuickActions() {
-  const links = workActions(useProfile()?.papel)
+function QuickActions({ links }: { links: WorkLink[] }) {
   return (
-    <section className="work-actions" aria-labelledby="work-actions-title">
+    <section className="dashboard-card work-actions" aria-labelledby="work-actions-title">
       <h2 id="work-actions-title">Ações rápidas</h2>
       <ul>
-        {links.map(({ title, href, icon }, index) => (
-          <li key={title}><a href={href} data-primary={index === 0}>
-            <Icon name={icon} size={18} /><span>{title}</span><Icon name="arrow" size={16} />
+        {links.map(({ title, href, icon }) => (
+          <li key={href}><a href={href}>
+            <span className="work-list-icon"><Icon name={icon} size={17} /></span>
+            <span>{title}</span><Icon name="arrow" size={16} />
           </a></li>
         ))}
       </ul>
@@ -38,29 +40,52 @@ function QuickActions() {
 }
 
 function OverviewSummary({ snapshot, technical }: { snapshot: Snapshot; technical: boolean }) {
-  const metrics = [
-    ...(technical
-      ? [{ title: 'Aguardando início', value: snapshot.waiting }]
-      : [{ title: 'Atendimentos em aberto', value: snapshot.byStatus.pendente }]),
-    { title: 'Serviços em execução', value: snapshot.inProgress },
-    { title: 'Serviços concluídos', value: snapshot.completed },
+  const metrics: { title: string; value: number; icon: IconName; tone: string }[] = [
+    technical
+      ? { title: 'Aguardando início', value: snapshot.waiting, icon: 'clock', tone: 'pending' }
+      : { title: 'Atendimentos em aberto', value: snapshot.byStatus.pendente, icon: 'requests', tone: 'pending' },
+    { title: 'Serviços em execução', value: snapshot.inProgress, icon: 'tools', tone: 'active' },
+    { title: 'Serviços concluídos', value: snapshot.completed, icon: 'check', tone: 'complete' },
   ]
+  if (!technical) metrics.push({ title: 'Solicitações registradas', value: snapshot.requests.length, icon: 'grid', tone: 'total' })
+
   return (
-    <>
-      <dl className="work-metrics">
-        {metrics.map(({ value, title }) => <div key={title}><dt>{title}</dt><dd>{value}</dd></div>)}
-      </dl>
-      <p className="work-summary-note">{technical ? 'Ordens atribuídas ao seu perfil'
-        : `${snapshot.requests.length} solicitações registradas${snapshot.scheduled === undefined ? '' : ` · ${snapshot.scheduled} visitas agendadas`}`}</p>
-    </>
+    <dl className="work-metrics" data-technical={technical}>
+      {metrics.map(({ value, title, icon, tone }) => (
+        <div key={title} className="dashboard-card work-metric" data-tone={tone}>
+          <dt><span className="work-metric-icon"><Icon name={icon} size={19} /></span>{title}</dt>
+          <dd>{numberFormat.format(value)}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function WorkBanner({ technical, firstName, actions }: { technical: boolean; firstName?: string; actions: WorkLink[] }) {
+  return (
+    <section className="work-hero" aria-labelledby="work-hero-title">
+      <div className="work-hero-art" aria-hidden="true"><span /></div>
+      <div className="work-hero-copy">
+        <h2 id="work-hero-title">{firstName ? `Olá, ${firstName}!` : 'Operação da oficina'}</h2>
+        <p>{technical ? 'Consulte as ordens atribuídas a você e retome os serviços em execução.'
+          : 'Registre um chamado ou cadastre um cliente para iniciar o atendimento.'}</p>
+        <div className="work-hero-actions">
+          {actions.map(({ title, href, icon }, index) => (
+            <a key={href} href={href} className="work-hero-action" data-primary={index === 0}>
+              <Icon name={icon} size={17} />{title}
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
   )
 }
 
 function OpenRequests({ requests }: { requests: DashboardRequest[] }) {
   return (
-    <section className="work-surface" aria-labelledby="work-open-title">
+    <section className="dashboard-card work-surface" aria-labelledby="work-open-title">
       <header className="work-section-header">
-        <div><h2 id="work-open-title">Atendimentos que pedem ação</h2><p>Registros em aberto mais recentes.</p></div>
+        <div><h2 id="work-open-title">Atendimentos em aberto</h2><p>Solicitações mais recentes que precisam de atenção.</p></div>
         <span className="work-count" aria-label={`${requests.length} em aberto`}>{requests.length}</span>
       </header>
       {requests.length === 0 ? <p className="work-empty">Nenhum atendimento em aberto.</p> : (
@@ -69,7 +94,8 @@ function OpenRequests({ requests }: { requests: DashboardRequest[] }) {
             <li key={request.id}><a href={requestHref(request.id)}>
               <span className="work-list-icon"><Icon name="requests" size={18} /></span>
               <span className="work-list-copy">
-                <strong>{request.descricao}</strong><span>{request.cliente} · {formatCivilDate(request.dataSolicitacao)}</span>
+                <strong>{request.descricao}</strong>
+                <span>{request.cliente} · <time dateTime={request.dataSolicitacao}>{formatCivilDate(request.dataSolicitacao)}</time></span>
               </span>
               <RequestStatusBadge status={request.status} />
               <Icon className="work-row-arrow" name="diagonal" size={15} />
@@ -86,10 +112,10 @@ function OrderQueue({ orders, technical, inProgress }: { orders?: Order[]; techn
   const active = orders?.filter(({ status }) => ['em_execucao', 'atribuida', 'aguardando_atribuicao'].includes(status))
   const ordered = active?.toSorted((first, second) => Number(second.status === 'em_execucao') - Number(first.status === 'em_execucao'))
   return (
-    <section className="work-surface" aria-labelledby="work-orders-title">
+    <section className="dashboard-card work-surface" aria-labelledby="work-orders-title">
       <header className="work-section-header">
-        <div><h2 id="work-orders-title">{technical ? 'Minhas ordens' : 'Ordens de serviço'}</h2><p>Em execução e aguardando andamento.</p></div>
-        <Icon name="tools" size={21} />
+        <div><h2 id="work-orders-title">{technical ? 'Minhas ordens' : 'Fila de serviços'}</h2><p>Ordens em execução ou aguardando início.</p></div>
+        <span className="work-list-icon"><Icon name="tools" size={18} /></span>
       </header>
       {!ordered ? (
         <div className="work-empty"><p><strong>{inProgress} serviços em execução na amostra.</strong></p>
@@ -117,11 +143,11 @@ function BudgetDecisions({ requests }: { requests: DashboardRequest[] }) {
   const load = useCallback((signal: AbortSignal) => listPendingDecisions(requests, signal), [requests])
   const { result, retry } = useAsyncData(load)
   return (
-    <section className="work-surface work-budget" aria-labelledby="work-budget-title">
+    <section className="dashboard-card work-surface" aria-labelledby="work-budget-title">
       <header className="work-section-header">
         <div><h2 id="work-budget-title">Orçamentos aguardando decisão</h2>
           <p>Até {budgetQuoteLimit} cotações por atendimento, entre os {budgetRequestLimit} atendimentos em aberto mais recentes.</p></div>
-        <Icon name="quote" size={21} />
+        <span className="work-list-icon"><Icon name="quote" size={18} /></span>
       </header>
       {result.status === 'loading' && <DataState status="loading" message="Consultando orçamentos…" />}
       {result.status === 'error' && <DataState status="error" message="Não foi possível consultar os orçamentos." onRetry={retry} />}
@@ -143,58 +169,72 @@ function BudgetDecisions({ requests }: { requests: DashboardRequest[] }) {
 }
 
 export function OperationsOverview() {
-  const role = useProfile()?.papel
+  const profile = useProfile()
+  const role = profile?.papel
   const technical = role === 'tecnico'
+  const firstName = profile?.nome.trim().split(/\s+/)[0]
   const { result, retry } = useDashboard()
   const snapshot = result.status === 'ready' ? result.data : undefined
   const open = snapshot?.requests.filter(({ status }) => status === 'pendente') ?? []
+  const actions = workActions(role)
+  const primaryAction = actions.find(({ icon }) => icon === (technical ? 'tools' : 'plus'))
+  const secondaryAction = actions.find(({ icon }) => icon === 'users')
+  const heroActions = [primaryAction, secondaryAction].filter((action) => action !== undefined)
+  const quickActions = actions.filter(({ href }) => !heroActions.some((action) => action.href === href))
 
   return (
     <div className="operations-overview">
-      <div className="work-intro">
+      <header className="work-intro">
         <div>
-          <h1>Central de operações</h1>
-          <p>{technical ? 'Confira suas ordens e retome os serviços em execução.'
-            : 'Acompanhe os chamados e organize o próximo trabalho da oficina.'}</p>
+          <h1>Visão geral</h1>
+          <p>{technical ? 'Acompanhe os serviços da sua fila de trabalho.'
+            : 'Acompanhe as atividades do seu chaveiro.'}</p>
         </div>
-        <span><Icon name="calendar" size={17} />{currentDate.format(new Date())}</span>
-      </div>
+        <div className="work-date"><Icon name="calendar" size={17} /><span>{currentDate.format(new Date())}</span></div>
+      </header>
 
-      <div className="work-lead">
-        <section className="work-summary" data-surface="night" aria-labelledby="work-summary-title">
-          <div className="work-summary-heading"><Icon name="shop" size={19} /><span>{technical ? 'Seu trabalho' : 'Operação da oficina'}</span></div>
-          <h2 id="work-summary-title">O que pede atenção</h2>
-          {result.status === 'loading' && <DataState status="loading" message="Carregando os dados da operação…" />}
-          {result.status === 'error' && <DataState status="error" message="Não foi possível carregar a operação." onRetry={retry} />}
-          {snapshot && <OverviewSummary snapshot={snapshot} technical={technical} />}
-        </section>
-        <QuickActions />
-      </div>
+      <WorkBanner technical={technical} firstName={firstName} actions={heroActions} />
+
+      {result.status === 'loading' && <DataState status="loading" message="Carregando os dados da operação…" />}
+      {result.status === 'error' && <DataState status="error" message="Não foi possível carregar a operação." onRetry={retry} />}
+      {!snapshot && quickActions.length > 0 && <QuickActions links={quickActions} />}
 
       {snapshot && (
         <>
-          <div className={technical ? 'work-queue work-queue-single' : 'work-queue'}>
-            {!technical && <OpenRequests requests={open} />}
-            <div className="work-queue-side">
-              <OrderQueue orders={snapshot.ordens} technical={technical} inProgress={snapshot.inProgress} />
-              {!technical && (usingMocks ? (
-                <section className="work-surface work-budget" aria-labelledby="work-demo-budget-title">
-                  <header className="work-section-header"><div><h2 id="work-demo-budget-title">Orçamentos aguardando decisão</h2>
-                    <p>As versões enviadas são consultadas na API.</p></div><Icon name="quote" size={21} /></header>
-                  <div className="work-empty"><a className="text-link" href="#projeto">Abrir prévia dos módulos</a></div>
-                </section>
-              ) : <BudgetDecisions requests={open} />)}
+          <OverviewSummary snapshot={snapshot} technical={technical} />
+          {!technical && <DashboardCharts byStatus={snapshot.byStatus} monthly={snapshot.monthly} />}
+          <div className="work-queue">
+            <div className="work-queue-column">
+              {technical
+                ? <OrderQueue orders={snapshot.ordens} technical={technical} inProgress={snapshot.inProgress} />
+                : <OpenRequests requests={open} />}
+              {!technical && quickActions.length > 0 && <QuickActions links={quickActions} />}
+            </div>
+            <div className="work-queue-column">
+              {technical
+                ? quickActions.length > 0 && <QuickActions links={quickActions} />
+                : <>
+                  <OrderQueue orders={snapshot.ordens} technical={technical} inProgress={snapshot.inProgress} />
+                  {usingMocks ? (
+                    <section className="dashboard-card work-surface" aria-labelledby="work-demo-budget-title">
+                      <header className="work-section-header">
+                        <div><h2 id="work-demo-budget-title">Orçamentos aguardando decisão</h2>
+                          <p>As versões enviadas são consultadas na API.</p></div>
+                        <span className="work-list-icon"><Icon name="quote" size={18} /></span>
+                      </header>
+                      <a href="#projeto" className="work-section-link">Abrir prévia dos módulos <Icon name="arrow" size={15} /></a>
+                    </section>
+                  ) : <BudgetDecisions requests={open} />}
+                  {snapshot.scheduled !== undefined && (
+                    <div className="dashboard-card work-agenda">
+                      <span className="work-list-icon"><Icon name="calendar" size={18} /></span>
+                      <span>Visitas agendadas</span><strong>{numberFormat.format(snapshot.scheduled)}</strong>
+                    </div>
+                  )}
+                </>}
             </div>
           </div>
-          {!technical && (
-            <>
-              <section className="work-analysis" aria-labelledby="work-analysis-title">
-                <h2 id="work-analysis-title">Desempenho da operação</h2>
-                <DashboardCharts byStatus={snapshot.byStatus} monthly={snapshot.monthly} />
-              </section>
-              <RecentRequests requests={snapshot.requests} />
-            </>
-          )}
+          {!technical && <RecentRequests requests={snapshot.requests} />}
         </>
       )}
     </div>

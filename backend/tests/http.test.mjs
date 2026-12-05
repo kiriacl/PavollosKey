@@ -31,6 +31,7 @@ const rpcQueries = new Map([
   ["mvp_operacoes", "SELECT public.mvp_operacoes($1, $2::jsonb) AS value"],
   ["mvp_orcamentos", "SELECT public.mvp_orcamentos($1, $2::jsonb) AS value"],
   ["mvp_ordens", "SELECT public.mvp_ordens($1, $2::jsonb) AS value"],
+  ["mvp_historico", "SELECT public.mvp_historico($1, $2::jsonb) AS value"],
   ["vincular_colaborador", "SELECT public.vincular_colaborador($1, $2, $3::public.papel_usuario) AS value"],
 ]);
 
@@ -41,6 +42,7 @@ async function prepareDatabase(db) {
     "supabase/migrations/003_clientes_atendimentos.sql",
     "supabase/migrations/004_cotacoes_orcamentos.sql",
     "supabase/migrations/005_ordens_servico.sql",
+    "supabase/migrations/006_historico_categorias.sql",
   ]) {
     await db.exec(await readFile(new URL(path, root), "utf8"));
   }
@@ -270,6 +272,9 @@ test("fluxo HTTP Next.js com Auth/Data API em loopback e migrações reais no Po
       canal_aceite: "whatsapp", evidencia_aceite: "Aceite explícito sintético",
     }, assistantCookie), 200);
     assert.equal(approved.status, "aprovado");
+    const approvedHistoryPath = "/historico?categoria=servico_aprovado";
+    const approvedHistory = await expectedJson(await call(approvedHistoryPath, "GET", undefined, assistantCookie), 200);
+    assert.deepEqual(approvedHistory.map(({ id, tipo }) => ({ id, tipo })), [{ id: service.id, tipo: "atendimento" }]);
 
     const order = await expectedJson(await call("/ordens-servico", "POST", orderPayload, assistantCookie), 200);
     assert.equal(order.status, "aguardando_atribuicao");
@@ -308,6 +313,43 @@ test("fluxo HTTP Next.js com Auth/Data API em loopback e migrações reais no Po
     const merged = await expectedJson(await call("/atendimentos/" + service.id + "/historico", "GET", undefined, cookie), 200);
     assert.ok(merged.some((event) => event.status_novo === "aprovado" && event.orcamento_id === budget.id));
     assert.ok(merged.some((event) => event.status_novo === "concluida" && event.ordem_servico_id === order.id));
+
+    const techHistory = await expectedJson(await call(approvedHistoryPath, "GET", undefined, techCookie), 200);
+    assert.deepEqual(techHistory.map(({ id, tipo }) => ({ id, tipo })), [{ id: order.id, tipo: "ordem" }]);
+    assert.deepEqual(await expectedJson(await call(approvedHistoryPath, "GET", undefined, otherTechCookie), 200), []);
+    assert.equal((await call("/historico?categoria=encerrado", "GET", undefined, cookie)).status, 400);
+
+    const createVisit = async (descricao) => expectedJson(await call("/atendimentos", "POST", {
+      cliente_id: customer.id, canal_entrada: "presencial", descricao,
+    }, assistantCookie), 201);
+    const doneVisit = await createVisit("Visita sem serviço aprovado");
+    const donePath = "/atendimentos/" + doneVisit.id;
+    const doneResult = donePath + "/resultado-visita";
+    const onlyVisitPath = "/historico?categoria=somente_visita";
+    assert.equal((await call(donePath + "/encerrar", "POST", {}, assistantCookie)).status, 200);
+    assert.deepEqual(await expectedJson(await call(onlyVisitPath, "GET", undefined, assistantCookie), 200), []);
+    assert.deepEqual(await expectedJson(await call(doneResult, "GET", undefined, assistantCookie), 200),
+      { resultado_visita: null, pode_registrar: true });
+    assert.equal((await call(doneResult, "POST", {}, assistantCookie)).status, 400);
+    const onlyVisit = { resultado_visita: "somente_visita" };
+    assert.deepEqual(await expectedJson(await call(doneResult, "POST", onlyVisit, assistantCookie), 200),
+      { ...onlyVisit, pode_registrar: true });
+    assert.deepEqual((await expectedJson(await call(onlyVisitPath, "GET", undefined, assistantCookie), 200))
+      .map(({ id }) => id), [doneVisit.id]);
+    assert.deepEqual(await expectedJson(await call(onlyVisitPath, "GET", undefined, techCookie), 200), []);
+    assert.equal((await call(doneResult, "GET", undefined, techCookie)).status, 403);
+
+    const cancelledVisit = await createVisit("Visita cancelada pelo cliente");
+    const cancellationPath = "/atendimentos/" + cancelledVisit.id;
+    const cancellationResult = cancellationPath + "/resultado-visita";
+    assert.equal((await call(cancellationPath + "/cancelar", "POST", { motivo: "Cliente cancelou a visita" }, cookie)).status, 200);
+    const cancelled = { resultado_visita: "visita_cancelada" };
+    assert.equal((await call(cancellationResult, "POST", cancelled, assistantCookie)).status, 403);
+    assert.equal((await call(cancellationResult, "POST", cancelled, cookie)).status, 200);
+    assert.deepEqual((await expectedJson(await call("/historico?categoria=visita_cancelada", "GET", undefined, cookie), 200))
+      .map(({ id }) => id), [cancelledVisit.id]);
+    assert.equal((await call(doneResult, "POST", { resultado_visita: null }, assistantCookie)).status, 200);
+    assert.deepEqual(await expectedJson(await call(onlyVisitPath, "GET", undefined, assistantCookie), 200), []);
 
     assert.equal((await call("/auth/logout", "POST", {}, cookie)).status, 204);
   } finally {

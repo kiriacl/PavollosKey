@@ -131,3 +131,15 @@ Crie uma versão em rascunho, adicione pelo menos um item e registre o envio. Es
 O fluxo da ordem é `aguardando_atribuicao` → `atribuida` → `em_execucao` → `concluida`. O proprietário pode cancelar antes da conclusão e informar o motivo. É seguro repetir a criação para o mesmo item. A API devolve a ordem existente, inclusive cancelada. Técnico vê apenas as ordens atribuídas a ele. Reatribuir remove o acesso do técnico anterior.
 
 `Evento` inclui `id`, `ator_id`, `ocorrido_em`, `tipo_evento` (`status` ou `atribuicao`), `status_anterior`, `status_novo`, `tecnico_anterior_id`, `tecnico_novo_id` e `motivo`. O histórico da ordem inclui `ordem_servico_id`. O histórico consolidado também pode trazer `atendimento_id` e `orcamento_id`. Referências e campos de estado podem ser nulos conforme o tipo de evento.
+
+## Histórico por categoria
+
+| Método e caminho | Papel | Entrada | Sucesso |
+| --- | --- | --- | --- |
+| `GET /api/historico` | Equipe | `categoria` e paginação | `200 RegistroHistorico[]` |
+| `GET /api/atendimentos/:id/resultado-visita` | Comercial | — | `200 ResultadoVisita` |
+| `POST /api/atendimentos/:id/resultado-visita` | Comercial | `{ resultado_visita }` | `200 ResultadoVisita` |
+
+`categoria` aceita `servico_aprovado`, `somente_visita` ou `visita_cancelada`. Cada `RegistroHistorico` tem `id`, `tipo` (`atendimento` ou `ordem`), `descricao`, `cliente_nome` e `ocorrido_em`. Para o papel técnico, o serviço aprovado mostra as ordens atribuídas à sessão e as demais categorias retornam uma lista vazia.
+
+`ResultadoVisita` contém `resultado_visita` e `pode_registrar`. Registre `somente_visita` em um atendimento encerrado ou `visita_cancelada` em um cancelado, ambos sem serviço aprovado. O resultado de uma visita cancelada só pode ser alterado pelo proprietário. Envie `null` para remover a classificação da visita.

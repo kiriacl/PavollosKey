@@ -10,16 +10,16 @@
 }
 
 @font-face {
-  font-family: 'Space Grotesk';
-  src: url('/fonts/spacegrotesk-latin.woff2') format('woff2');
+  font-family: 'DM Sans';
+  src: url('/fonts/dm-sans-latin.woff2') format('woff2');
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 400 800;
   font-display: swap;
 }
 
 @theme {
   --font-sans: Inter, 'Segoe UI', sans-serif;
-  --font-display: 'Space Grotesk', Inter, 'Segoe UI', sans-serif;
+  --font-display: 'DM Sans', Inter, 'Segoe UI', sans-serif;
 }
 
 :root {
@@ -71,8 +71,8 @@ section[id] {
   scroll-margin-top: 4.75rem;
 }
 ::selection {
-  background: #bad2ff;
-  color: #101b2d;
+  background: #a6e9c8;
+  color: #112b21;
 }
 
 .container {
@@ -86,7 +86,7 @@ section[id] {
 }
 .brand > span {
   font: 700 1.39rem/1 var(--font-display);
-  letter-spacing: -0.061em;
+  letter-spacing: -0.048em;
 }
 .brand img {
   width: 2.25rem;
@@ -140,7 +140,7 @@ section[id] {
 .button-secondary {
   color: var(--text);
   background: var(--surface);
-  border-color: var(--field-border);
+  border-color: var(--border);
 }
 
 .button-secondary:hover {

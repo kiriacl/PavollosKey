@@ -6,7 +6,7 @@ import {
 import type { Fields } from "./validation";
 
 type Method = "GET" | "POST" | "PATCH";
-type Target = "mvp_operacoes" | "mvp_orcamentos" | "mvp_ordens" | "vincular_colaborador" | "perfil" | "painel";
+type Target = "mvp_operacoes" | "mvp_orcamentos" | "mvp_ordens" | "mvp_historico" | "vincular_colaborador" | "perfil" | "painel";
 
 type Route = {
   method: Method;
@@ -26,6 +26,7 @@ const canal = choice("presencial", "whatsapp");
 const contato = { telefone: optional(nullable(text(40))), email: optional(nullable(email)) };
 const motivo = { motivo: required(text(1000)) };
 const decisao = { canal_aceite: required(canal), evidencia_aceite: required(text(2000)) };
+const resultadosVisita = ["somente_visita", "visita_cancelada"] as const;
 
 function routesFor(target: Target, entries: Omit<Route, "target">[]): Route[] {
   return entries.map((entry) => ({ target, ...entry }));
@@ -83,6 +84,13 @@ export const routes: Route[] = [
     { method: "POST", path: "ordens-servico/:id/concluir", action: "concluir_ordem", roles: tecnico },
     { method: "POST", path: "ordens-servico/:id/cancelar", action: "cancelar_ordem", roles: proprietario, fields: motivo },
     { method: "GET", path: "ordens-servico/:id/historico", action: "historico_ordem", roles: equipe, fields: pagination },
+  ]),
+  ...routesFor("mvp_historico", [
+    { method: "GET", path: "historico", action: "listar_historico", roles: equipe,
+      fields: { ...pagination, categoria: required(choice("servico_aprovado", ...resultadosVisita)) } },
+    { method: "GET", path: "atendimentos/:id/resultado-visita", action: "obter_resultado_visita", roles: comercial },
+    { method: "POST", path: "atendimentos/:id/resultado-visita", action: "registrar_resultado_visita", roles: comercial,
+      fields: { resultado_visita: required(nullable(choice(...resultadosVisita))) } },
   ]),
 ];
 

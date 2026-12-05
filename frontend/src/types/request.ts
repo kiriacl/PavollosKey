@@ -1,3 +1,5 @@
+import type { VisitOutcome } from './history'
+
 // Códigos provisórios compartilhados com o Dashboard.
 export const requestStatuses = ['pendente', 'em_atendimento', 'resolvida', 'cancelada'] as const
 export const requestOrigins = ['presencial', 'telefone', 'whatsapp', 'site'] as const
@@ -27,6 +29,8 @@ export interface ServiceRequest extends RequestInput {
   status: RequestStatus
   criadoEm: string
   atualizadoEm: string
+  resultadoVisita?: VisitOutcome
+  servicoAprovado?: boolean
 }
 
 export function isRequestStatus(value: unknown): value is RequestStatus {

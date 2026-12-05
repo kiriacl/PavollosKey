@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { RequestStatusBadge } from '../../components/requests/RequestStatusBadge'
+import { OperationHeading } from '../../components/ui/ModuleHeading'
 import { OperationForm } from '../../components/ui/OperationForm'
 import { ReadResult } from '../../components/ui/ReadResult'
 import { useAsyncData } from '../../hooks/useAsyncData'
@@ -27,7 +28,8 @@ export function BudgetsPage({ selection }: { selection?: BudgetSelection }) {
   const [requestId, setRequestId] = useState(selection?.atendimento ?? '')
   return (
     <div className="operation-grid">
-      <section className="dashboard-card operation-card">
+      <section className="operation-card">
+        <OperationHeading title="Atendimento de origem" icon="requests" />
         <ReadResult query={query} name="os atendimentos">
           {(requests) => requests.length ? (
             <label className="operation-select">Atendimento
@@ -56,9 +58,9 @@ function Quotes({ requestId, open, status, selection }: { requestId: string; ope
   const [notice, setNotice] = useState('')
   return (
     <>
-      <section className="dashboard-card operation-card">
-        <h2>Cotações <RequestStatusBadge status={status} /></h2>
-        <p role="status">{notice}</p>
+      <section className="operation-card">
+        <OperationHeading title="Cotações" icon="quote"><RequestStatusBadge status={status} /></OperationHeading>
+        <p className={notice ? 'form-notice' : 'sr-only'} role="status">{notice}</p>
         <ReadResult query={query} name="as cotações">
           {(quotes) => (
             <>
@@ -117,9 +119,9 @@ function BudgetVersions({ quoteId, open, initialBudget = '' }: { quoteId: string
   const [notice, setNotice] = useState('')
   return (
     <>
-      <section className="dashboard-card operation-card">
-        <h2>Versões de orçamento</h2>
-        <p role="status">{notice}</p>
+      <section className="operation-card">
+        <OperationHeading title="Versões de orçamento" icon="history" />
+        <p className={notice ? 'form-notice' : 'sr-only'} role="status">{notice}</p>
         <ReadResult query={query} name="os orçamentos">
           {(budgets) => budgets.length ? (
             <label className="operation-select">Orçamento
@@ -170,20 +172,25 @@ function BudgetDetails({ id, open, onChange }: { id: string; open: boolean; onCh
   }
 
   return (
-    <section className="dashboard-card operation-card">
-      <h2>Detalhes do orçamento</h2>
-      <p role="status">{notice}</p>
+    <section className="operation-card">
+      <OperationHeading title="Detalhes do orçamento" icon="quote" />
+      <p className={notice ? 'form-notice' : 'sr-only'} role="status">{notice}</p>
       <ReadResult query={query} name="o orçamento">
         {(budget) => (
           <>
-            <p>{budgetStatusLabels[budget.status]} · {currency.format(budget.total)}</p>
-            <p>{budget.validade_ate ? `Válido até ${formatTimestamp(budget.validade_ate)}` : 'Sem validade informada'}</p>
+            <div className="budget-summary">
+              <div><span>Valor total</span><strong>{currency.format(budget.total)}</strong></div>
+              <div>
+                <span className="operation-status" data-status={budget.status}>{budgetStatusLabels[budget.status]}</span>
+                <span>{budget.validade_ate ? `Válido até ${formatTimestamp(budget.validade_ate)}` : 'Sem validade informada'}</span>
+              </div>
+            </div>
             {budget.evidencia_aceite && <p>Decisão por {budget.canal_aceite === 'whatsapp' ? 'WhatsApp' : 'atendimento presencial'} · {budget.evidencia_aceite}</p>}
             {budget.itens.length ? (
               <ul className="operation-list">
                 {budget.itens.map((item) => (
                   <li key={item.id}>
-                    <strong>{item.escopo}</strong> · {currency.format(item.valor)}
+                    <div className="budget-item"><strong>{item.escopo}</strong><span>{currency.format(item.valor)}</span></div>
                     {open && budget.status === 'aprovado' && <CreateOrder itemId={item.id} />}
                   </li>
                 ))}

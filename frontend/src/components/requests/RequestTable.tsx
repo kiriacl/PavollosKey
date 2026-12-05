@@ -2,6 +2,7 @@ import type { Client } from '../../types/client'
 import { usingMocks } from '../../services/http'
 import { requestOriginLabels, type ServiceRequest } from '../../types/request'
 import { formatCivilDate } from '../../utils/dates'
+import { Icon } from '../ui/Icon'
 import { RequestStatusBadge } from './RequestStatusBadge'
 
 interface RequestTableProps {
@@ -13,7 +14,7 @@ interface RequestTableProps {
 
 export function RequestTable({ requests, clients, onView, onEdit }: RequestTableProps) {
   return (
-    <table className="requests-table" role="table">
+    <table className="requests-table module-table" role="table">
       <caption className="sr-only">Solicitações cadastradas</caption>
       <thead role="rowgroup">
         <tr role="row">
@@ -29,8 +30,13 @@ export function RequestTable({ requests, clients, onView, onEdit }: RequestTable
         {requests.map((request) => (
           <tr key={request.id} role="row">
             <th role="rowheader" scope="row">
-              <span className="request-table-id">{request.id}</span>
-              {usingMocks ? request.tipoServico : request.descricao}
+              <div className="module-record">
+                <span className="module-record-icon"><Icon name="requests" size={16} /></span>
+                <div>
+                  {usingMocks ? request.tipoServico : request.descricao}
+                  <span className="request-table-id">{request.id}</span>
+                </div>
+              </div>
             </th>
             <td role="cell">
               <span className="request-mobile-label" aria-hidden="true">Cliente</span>
@@ -48,13 +54,15 @@ export function RequestTable({ requests, clients, onView, onEdit }: RequestTable
               <span className="request-mobile-label" aria-hidden="true">Status</span>
               <RequestStatusBadge status={request.status} />
             </td>
-            <td role="cell" className="request-table-actions">
-              <button type="button" className="text-link" aria-label={`Visualizar ${request.id}`} onClick={() => onView(request.id)}>
-                Visualizar
-              </button>
-              {usingMocks && <button type="button" className="text-link" aria-label={`Editar ${request.id}`} onClick={() => onEdit(request.id)}>
-                Editar
-              </button>}
+            <td role="cell" className="module-table-actions">
+              <div>
+                <button type="button" aria-label={`Ver solicitação ${request.id}`} onClick={() => onView(request.id)}>
+                  Ver <Icon name="arrow" size={14} />
+                </button>
+                {usingMocks && <button type="button" aria-label={`Editar ${request.id}`} onClick={() => onEdit(request.id)}>
+                  Editar
+                </button>}
+              </div>
             </td>
           </tr>
         ))}

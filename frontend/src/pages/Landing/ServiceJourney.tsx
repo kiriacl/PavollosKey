@@ -65,10 +65,9 @@ export function ServiceJourney() {
   return (
     <section id="atendimento" className="story-journey" aria-labelledby="journey-title">
       <div className="story-container">
-        <div className="chapter-opening">
-          <span className="chapter-tag">04 / Um atendimento</span>
-          <h2 id="journey-title">Cada etapa deixa um registro.</h2>
-          <p>Acompanhe o chamado de Mariana do primeiro contato ao histórico.</p>
+        <div className="chapter-opening section-intro">
+          <div><p className="chapter-tag">Como funciona</p><h2 id="journey-title">Do chamado à conclusão</h2></div>
+          <p>Acompanhe uma abertura residencial de exemplo, desde o primeiro contato até o histórico do serviço.</p>
         </div>
         <div className="journey-layout">
           <ol className="journey-steps" ref={steps} aria-label="Etapas do atendimento ilustrativo">

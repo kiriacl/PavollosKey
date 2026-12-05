@@ -1,5 +1,6 @@
 import type { Client } from '../../types/client'
 import { usingMocks } from '../../services/http'
+import { Icon } from '../ui/Icon'
 import { formatClientDate, formatPhone } from './clientFormat'
 
 interface ClientTableProps {
@@ -10,7 +11,7 @@ interface ClientTableProps {
 
 export function ClientTable({ clients, onView, onEdit }: ClientTableProps) {
   return (
-    <table className="client-table" role="table">
+    <table className="client-table module-table" role="table">
       <caption className="sr-only">Clientes cadastrados</caption>
       <thead role="rowgroup">
         <tr role="row">
@@ -25,7 +26,14 @@ export function ClientTable({ clients, onView, onEdit }: ClientTableProps) {
       <tbody role="rowgroup">
         {clients.map((client) => (
           <tr key={client.id} role="row">
-            <th role="rowheader" scope="row">{client.nome}</th>
+            <th role="rowheader" scope="row">
+              <div className="module-record">
+                <span className="module-record-icon" aria-hidden="true">
+                  {client.nome.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toLocaleUpperCase('pt-BR')}
+                </span>
+                <span>{client.nome}</span>
+              </div>
+            </th>
             <td role="cell">
               <span className="client-mobile-label" aria-hidden="true">Telefone</span>
               {formatPhone(client.telefone) || <MissingValue />}
@@ -42,13 +50,15 @@ export function ClientTable({ clients, onView, onEdit }: ClientTableProps) {
               <span className="client-mobile-label" aria-hidden="true">Data de cadastro</span>
               <time dateTime={client.criadoEm}>{formatClientDate(client.criadoEm)}</time>
             </td>
-            <td role="cell" className="client-row-actions">
-              <button className="text-link" type="button" aria-label={`Visualizar ${client.nome}`} onClick={() => onView(client.id)}>
-                Visualizar
-              </button>
-              <button className="text-link" type="button" aria-label={`Editar ${client.nome}`} onClick={() => onEdit(client.id)}>
-                Editar
-              </button>
+            <td role="cell" className="module-table-actions">
+              <div>
+                <button type="button" aria-label={`Ver cadastro de ${client.nome}`} onClick={() => onView(client.id)}>
+                  Ver <Icon name="arrow" size={14} />
+                </button>
+                <button type="button" aria-label={`Editar ${client.nome}`} onClick={() => onEdit(client.id)}>
+                  Editar
+                </button>
+              </div>
             </td>
           </tr>
         ))}

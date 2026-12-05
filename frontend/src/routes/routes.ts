@@ -83,9 +83,9 @@ export const requestHref = (id: string) => `${panelHref('solicitacoes')}/${encod
 
 export const sections = [
   { id: 'inicio', label: 'Início' },
-  { id: 'funcionalidades', label: 'A rotina' },
-  { id: 'atendimento', label: 'A jornada' },
-  { id: 'projeto', label: 'O produto' },
+  { id: 'funcionalidades', label: 'Recursos' },
+  { id: 'atendimento', label: 'Como funciona' },
+  { id: 'projeto', label: 'Prévia' },
 ] as const
 
 type Route =

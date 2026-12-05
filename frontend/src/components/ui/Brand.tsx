@@ -10,7 +10,7 @@ export function Brand() {
     <a className="brand" href="#inicio" aria-label={`${productName}, página inicial`}>
       <BrandMark />
       <span>
-        {wordmark.name}<span className="brand-accent">{wordmark.accent}</span>
+        {wordmark.name} <span className="brand-accent">{wordmark.accent}</span>
       </span>
     </a>
   )

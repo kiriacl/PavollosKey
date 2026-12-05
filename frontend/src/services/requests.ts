@@ -1,4 +1,5 @@
 import { demoRequests } from '../mocks/requests'
+import type { VisitOutcome } from '../types/history'
 import { type RequestInput, type RequestStatus, type ServiceRequest } from '../types/request'
 import { dateInSaoPaulo, isTimestamp } from '../utils/dates'
 import { getClient } from './clients'
@@ -113,7 +114,20 @@ export async function updateRequest(id: string, input: RequestInput): Promise<Se
 export async function updateRequestStatus(id: string, status: RequestStatus): Promise<ServiceRequest> {
   if (!usingMocks) throw new Error('Use a ação de encerramento ou cancelamento para este atendimento.')
 
-  return saveMock({ ...findMockRequest(id), status, atualizadoEm: new Date().toISOString() })
+  const request = findMockRequest(id)
+  return saveMock({
+    ...request, status, atualizadoEm: new Date().toISOString(),
+    resultadoVisita: status === request.status ? request.resultadoVisita : undefined,
+  })
+}
+
+export function saveMockVisitOutcome(id: string, outcome: VisitOutcome | null): ServiceRequest {
+  const request = findMockRequest(id)
+  const expected = request.status === 'resolvida' ? 'somente_visita' : request.status === 'cancelada' ? 'visita_cancelada' : null
+  if (request.servicoAprovado || expected === null || (outcome !== null && outcome !== expected)) {
+    throw new HttpError(409, { message: 'Este atendimento não pode receber esse resultado de visita.' })
+  }
+  return saveMock({ ...request, resultadoVisita: outcome ?? undefined, atualizadoEm: new Date().toISOString() })
 }
 
 export async function closeRequest(id: string, action: 'encerrar' | 'cancelar', reason: string) {

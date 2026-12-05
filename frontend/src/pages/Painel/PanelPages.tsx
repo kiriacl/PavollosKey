@@ -1,4 +1,5 @@
 import { Icon } from '../../components/ui/Icon'
+import { ModuleHeading } from '../../components/ui/ModuleHeading'
 import { StatusLabel } from '../../components/ui/StatusLabel'
 import { modules, panelHref } from '../../routes/routes'
 import { usingMocks } from '../../services/http'
@@ -9,7 +10,6 @@ import { BudgetsPage } from './BudgetsPage'
 import { HistoryPage } from './HistoryPage'
 import { OrdersPage } from './OrdersPage'
 import { SettingsPage } from './SettingsPage'
-import './dashboard.css'
 
 export function ModulePage({ id, requestId, query }: { id: ModuleId; requestId?: string; query: URLSearchParams }) {
   const create = query.get('acao') === 'novo'
@@ -32,22 +32,12 @@ export function ModulePage({ id, requestId, query }: { id: ModuleId; requestId?:
   }[id]
   return (
     <>
-      <div className="panel-intro">
-        <p className="eyebrow">
-          <span />
-          Área de trabalho
-        </p>
-        <h1>{info.title}</h1>
-        <p>{info.description}</p>
-      </div>
-      {livePage || <section className="scope-card" aria-labelledby="escopo-titulo">
+      <ModuleHeading title={info.title} description={info.description} icon={info.icon} />
+      {livePage || <section className="operation-card module-scope" aria-labelledby="escopo-titulo">
         <div className="scope-heading">
-          <span className="icon-tile">
-            <Icon name={info.icon} size={25} />
-          </span>
-          <StatusLabel proposal={waitingForApi}>{waitingForApi ? 'Aguardando API' : 'Disponível no modo API'}</StatusLabel>
+          <h2 id="escopo-titulo">{waitingForApi ? 'Funcionalidades previstas' : 'Funcionalidades do módulo'}</h2>
+          <StatusLabel proposal={waitingForApi}>{waitingForApi ? 'Aguardando API' : 'Disponível com a API'}</StatusLabel>
         </div>
-        <h2 id="escopo-titulo">{waitingForApi ? 'Escopo previsto' : 'O que você pode fazer com a API'}</h2>
         <p>{id === 'visitas' ? 'A API ainda não disponibiliza agenda de visitas.'
           : id === 'estoque' ? 'A API ainda não disponibiliza cadastro e movimentações de estoque.'
           : 'Acesse este módulo com uma sessão autenticada no modo API.'}</p>
@@ -56,9 +46,7 @@ export function ModulePage({ id, requestId, query }: { id: ModuleId; requestId?:
             <li key={item}>{item}</li>
           ))}
         </ul>
-        <a href={panelHref()} className="text-link">
-          Voltar à visão geral
-        </a>
+        <a href={panelHref()} className="button button-secondary">Voltar à visão geral <Icon name="arrow" size={17} /></a>
       </section>}
     </>
   )

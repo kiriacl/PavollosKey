@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { OperationHeading } from '../../components/ui/ModuleHeading'
 import { OperationForm } from '../../components/ui/OperationForm'
 import { ReadResult } from '../../components/ui/ReadResult'
 import { usePanelContext } from '../../hooks/usePanelContext'
@@ -13,16 +14,20 @@ export function SettingsPage() {
   if (!profile) return null
   return (
     <div className="operation-grid">
-      <section className="dashboard-card operation-card">
-        <h2>Estabelecimento e acesso</h2>
-        <ReadResult query={query} name="o estabelecimento">
-          {(panel) => <p>{panel.estabelecimento}</p>}
-        </ReadResult>
-        <p>{profile.nome} · {roleLabels[profile.papel]}</p>
+      <section className="operation-card">
+        <OperationHeading title="Estabelecimento e acesso" icon="shop" />
+        <dl className="operation-details-grid">
+          <div className="operation-detail-wide">
+            <dt>Estabelecimento</dt>
+            <dd><ReadResult query={query} name="o estabelecimento">{(panel) => panel.estabelecimento}</ReadResult></dd>
+          </div>
+          <div><dt>Usuário</dt><dd>{profile.nome}</dd></div>
+          <div><dt>Perfil de acesso</dt><dd>{roleLabels[profile.papel]}</dd></div>
+        </dl>
       </section>
       {profile.papel === 'proprietario' && (
-        <section className="dashboard-card operation-card">
-          <h2>Vincular colaborador</h2>
+        <section className="operation-card">
+          <OperationHeading title="Vincular colaborador" icon="users" />
           <p>Use o UUID de uma conta já convidada e confirmada no Supabase Auth.</p>
           <OperationForm label="Vincular perfil" onSuccess={() => setNotice('Perfil vinculado com sucesso.')} run={async (data) => {
             setNotice('')
@@ -33,7 +38,7 @@ export function SettingsPage() {
             <label>Nome<input name="nome" maxLength={120} required /></label>
             <label>Papel<select name="papel"><option value="auxiliar">Auxiliar</option><option value="tecnico">Técnico</option></select></label>
           </OperationForm>
-          <p role="status">{notice}</p>
+          <p className={notice ? 'form-notice' : 'sr-only'} role="status">{notice}</p>
         </section>
       )}
     </div>
