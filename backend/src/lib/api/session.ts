@@ -13,10 +13,10 @@ const invalidSessionCodes = new Set([
   "refresh_token_not_found", "refresh_token_already_used", "user_not_found", "user_banned",
 ]);
 
-export async function withServerClient(handler: (client: ServerClient, headers: Headers) => Promise<Response>) {
+export async function withServerClient(handler: (client: ServerClient, headers: Headers) => Promise<Response>, options?: { isolated?: boolean }) {
   const headers = new Headers({ "Cache-Control": "private, no-store" });
   try {
-    const client = await createSupabaseServerClient(headers);
+    const client = await createSupabaseServerClient(headers, options);
     return await handler(client, headers);
   } catch (error) {
     return jsonError(error, headers);

@@ -2,7 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-export async function createSupabaseServerClient(responseHeaders: Headers) {
+export async function createSupabaseServerClient(responseHeaders: Headers, { isolated = false } = {}) {
   const url = process.env.SUPABASE_URL?.trim();
   if (!url) throw new Error("Configure SUPABASE_URL no back-end.");
   const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
@@ -11,7 +11,7 @@ export async function createSupabaseServerClient(responseHeaders: Headers) {
     throw new Error("Configure SUPABASE_PUBLISHABLE_KEY com uma chave publicável.");
   }
 
-  const cookieStore = await cookies();
+  const cookieStore = isolated ? null : await cookies();
   const deadline = AbortSignal.timeout(15_000);
   responseHeaders.set("Cache-Control", "private, no-store");
 
@@ -29,11 +29,11 @@ export async function createSupabaseServerClient(responseHeaders: Headers) {
     },
     cookies: {
       getAll() {
-        return cookieStore.getAll();
+        return cookieStore?.getAll() ?? [];
       },
       setAll(cookiesToSet, cacheHeaders) {
         for (const { name, value, options } of cookiesToSet) {
-          cookieStore.set(name, value, options);
+          cookieStore?.set(name, value, options);
         }
         for (const [name, value] of Object.entries(cacheHeaders ?? {})) {
           responseHeaders.set(name, value);

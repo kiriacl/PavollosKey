@@ -25,6 +25,26 @@ O proprietário aprova o colaborador e seu papel. Um administrador do projeto en
 
 Mantenha os convites administrativos e o bootstrap no Dashboard. A aplicação usa a chave publicável e a sessão do colaborador para acessar a Data API. A política de leitura permite consultar apenas o próprio perfil ativo, nas colunas `id`, `nome`, `papel` e `ativo`. A autorização de rotas de negócio deve considerar o perfil ativo atual do colaborador. [Grants e RLS do Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security#grants-and-policies)
 
+### Convite e redefinição de senha
+
+Em **Authentication → URL Configuration**, defina **Site URL** como a origem do front-end. Use `http://localhost:5173` no ambiente local e o domínio HTTPS do painel no Supabase usado em produção. O destinatário de um link local precisa abrir o e-mail no computador em que o front-end e a API estão rodando.
+
+Os modelos padrão do Supabase funcionam com esse endereço. Se o projeto usar SMTP próprio e permitir editar os modelos, os links abaixo permitem que o token seja consumido apenas ao enviar o formulário. Em **Authentication → Email Templates**, inclua o link no modelo correspondente:
+
+**Invite user**
+
+```html
+<a href="{{ .SiteURL }}/#definir-senha?type=invite&amp;token_hash={{ .TokenHash }}">Aceitar convite e definir senha</a>
+```
+
+**Reset password**
+
+```html
+<a href="{{ .SiteURL }}/#definir-senha?type=recovery&amp;token_hash={{ .TokenHash }}">Definir uma nova senha</a>
+```
+
+Depois de atualizar o modelo, envie um novo link. A página valida o token quando o destinatário envia o formulário. Se a conta já tiver confirmado o convite, use a redefinição de senha. O acesso ao painel continua dependendo do perfil ativo. [Modelos de e-mail do Supabase](https://supabase.com/docs/guides/auth/auth-email-templates)
+
 ## Migrações do fluxo comercial
 
 | Arquivo | Escopo |

@@ -80,6 +80,8 @@ async function input(request) {
 
 // Simula Auth e o transporte HTTP da Data API. Perfis, regras, RLS e auditoria são do PostgreSQL.
 function createUpstream(db) {
+  let inviteUsed = false;
+  const passwords = new Map();
   return createServer(async (request, response) => {
     try {
       const url = new URL(request.url, "http://" + host);
@@ -87,7 +89,8 @@ function createUpstream(db) {
 
       if (path === "/auth/v1/token" && url.searchParams.get("grant_type") === "password") {
         const body = await input(request);
-        const session = sessions.find((fixture) => fixture.identity.email === body.email && body.password === "in-memory-test");
+        const session = sessions.find((fixture) => fixture.identity.email === body.email
+          && body.password === (passwords.get(fixture.identity.id) ?? "in-memory-test"));
         if (!session) return json(response, 400, { error_code: "invalid_credentials", message: "Synthetic refusal" });
         return json(response, 200, {
           user: session.identity, access_token: session.token,
@@ -95,8 +98,26 @@ function createUpstream(db) {
         });
       }
 
+      if (path === "/auth/v1/verify" && request.method === "POST") {
+        const body = await input(request);
+        if (inviteUsed || body.type !== "invite" || body.token_hash !== "synthetic-invite-token") {
+          return json(response, 403, { error_code: "otp_expired", message: "Synthetic expired link" });
+        }
+        inviteUsed = true;
+        const fixture = sessions.find(({ identity }) => identity.id === user.auxiliar.id);
+        return json(response, 200, {
+          user: fixture.identity, access_token: fixture.token,
+          refresh_token: "fixture-refresh", token_type: "bearer", expires_in: 3600,
+        });
+      }
+
       const session = sessions.find((fixture) => request.headers.authorization === "Bearer " + fixture.token);
       if (!session) return json(response, 401, { error_code: "bad_jwt", message: "Synthetic missing session" });
+      if (path === "/auth/v1/user" && request.method === "PUT") {
+        const body = await input(request);
+        passwords.set(session.identity.id, body.password);
+        return json(response, 200, session.identity);
+      }
       if (path === "/auth/v1/user") return json(response, 200, session.identity);
       if (path === "/auth/v1/logout") {
         response.writeHead(204);
@@ -219,6 +240,25 @@ test("fluxo HTTP Next.js com Auth/Data API em loopback e migrações reais no Po
     assert.equal((await login(user.inativo.email)).status, 403);
     assert.equal((await login(user.auxiliar.email)).status, 403);
 
+    const invite = { type: "invite", token_hash: "synthetic-invite-token", password: "synthetic-new-password" };
+    assert.equal((await call("/auth/set-password", "POST", invite, "", "http://example.invalid")).status, 403);
+    const passwordSet = await call("/auth/set-password", "POST", invite);
+    assert.equal(passwordSet.status, 204);
+    assert.equal(passwordSet.headers.has("set-cookie"), false);
+    assert.equal((await call("/auth/set-password", "POST", invite)).status, 400);
+    assert.equal((await login(user.auxiliar.email, invite.password)).status, 403);
+
+    const recovery = {
+      type: "recovery",
+      access_token: sessions.find(({ identity }) => identity.id === user.outroTecnico.id).token,
+      refresh_token: "fixture-refresh",
+      password: "synthetic-recovery-password",
+    };
+    const recovered = await call("/auth/set-password", "POST", recovery);
+    assert.equal(recovered.status, 204);
+    assert.equal(recovered.headers.has("set-cookie"), false);
+    assert.equal((await login(user.outroTecnico.email, recovery.password)).status, 200);
+
     const signedIn = await login(user.proprietario.email);
     assert.equal(signedIn.status, 200);
     assertPrivate(signedIn);
@@ -236,7 +276,7 @@ test("fluxo HTTP Next.js com Auth/Data API em loopback e migrações reais no Po
     assert.equal((await call("/usuarios/vincular", "POST", { ...link, papel: "proprietario" }, cookie)).status, 400);
     assert.equal((await expectedJson(await call("/usuarios/vincular", "POST", link, cookie), 201)).id, user.auxiliar.id);
 
-    const assistant = await login(user.auxiliar.email);
+    const assistant = await login(user.auxiliar.email, invite.password);
     assert.equal(assistant.status, 200);
     const assistantCookie = getCookies(assistant);
     assert.equal((await assistant.json()).perfil.papel, "auxiliar");
@@ -283,7 +323,7 @@ test("fluxo HTTP Next.js com Auth/Data API em loopback e migrações reais no Po
     assert.equal(assigned.status, "atribuida");
     assert.equal(assigned.tecnico_id, user.tecnico.id);
 
-    const otherTech = await login(user.outroTecnico.email);
+    const otherTech = await login(user.outroTecnico.email, recovery.password);
     assert.equal(otherTech.status, 200);
     const otherTechCookie = getCookies(otherTech);
     assert.equal((await call(orderPath, "GET", undefined, otherTechCookie)).status, 404);

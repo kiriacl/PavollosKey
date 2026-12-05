@@ -2,6 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { productName } from './brand'
 import { PanelLayout } from './components/layout/PanelLayout'
 import { PanelSession } from './components/layout/PanelSession'
+import { SetPasswordPage } from './pages/SetPasswordPage'
 import { LandingPage } from './pages/Landing/LandingPage'
 import { OperationsOverview } from './pages/Painel/OperationsOverview'
 import { ModulePage } from './pages/Painel/PanelPages'
@@ -41,6 +42,12 @@ export default function App() {
       heading?.focus({ preventScroll: true })
     }
   }, [hash, route.page, title])
+
+  const authParams = new URLSearchParams(hash.slice(1))
+  if (hash.startsWith('#definir-senha?') || hash === '#senha-definida' || authParams.get('error_code') === 'otp_expired'
+      || (authParams.has('access_token') && ['invite', 'recovery'].includes(authParams.get('type') ?? ''))) {
+    return <SetPasswordPage key={hash} hash={hash} />
+  }
 
   return (
     <>
