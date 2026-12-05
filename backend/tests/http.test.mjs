@@ -21,6 +21,8 @@ const user = {
   auxiliar: { id: id(5), email: "aux@example.invalid", nome: "Auxiliar sintético" },
 };
 const expiresAt = Math.floor(Date.now() / 1000) + 3600;
+const integrationToken = "synthetic-telegram-token-for-http-test";
+const integrationKey = "sb_secret_telegram_test_fixture";
 const encode = (object) => Buffer.from(JSON.stringify(object)).toString("base64url");
 const sessions = Object.values(user).map((row) => ({
   identity: { id: row.id, email: row.email, aud: "authenticated", app_metadata: {}, user_metadata: {} },
@@ -37,6 +39,7 @@ const rpcQueries = new Map([
 ]);
 
 async function prepareDatabase(db) {
+  await db.exec("CREATE ROLE service_role NOLOGIN BYPASSRLS");
   for (const path of [
     "supabase/tests/fixtures/001_schema_historico.sql",
     "supabase/migrations/002_usuarios_permissoes.sql",
@@ -45,6 +48,7 @@ async function prepareDatabase(db) {
     "supabase/migrations/005_ordens_servico.sql",
     "supabase/migrations/006_historico_categorias.sql",
     "supabase/migrations/007_visitas_estoque.sql",
+    "supabase/deploy/telegram_triagem.sql",
   ]) {
     await db.exec(await readFile(new URL(path, root), "utf8"));
   }
@@ -91,6 +95,16 @@ function createUpstream(db) {
       const url = new URL(request.url, "http://" + host);
       const path = url.pathname;
 
+      if (path === "/rest/v1/rpc/registrar_triagem_telegram" && request.method === "POST") {
+        if (request.headers.apikey !== integrationKey) return json(response, 403, { code: "42501" });
+        const body = await input(request);
+        const { rows } = await db.transaction(async (tx) => {
+          await tx.exec("SET LOCAL ROLE service_role");
+          return tx.query("SELECT public.registrar_triagem_telegram($1::jsonb) AS value", [JSON.stringify(body.p_evento)]);
+        });
+        return json(response, 200, rows[0].value);
+      }
+
       if (path === "/auth/v1/token" && url.searchParams.get("grant_type") === "password") {
         const body = await input(request);
         const session = sessions.find((fixture) => fixture.identity.email === body.email
@@ -133,6 +147,12 @@ function createUpstream(db) {
       if (request.method === "GET" && path === "/rest/v1/usuarios" && userFilter?.startsWith("eq.")) {
         const { rows } = await asSession(db, session,
           "SELECT id, nome, papel, ativo FROM public.usuarios WHERE id = $1", [userFilter.slice(3)]);
+        return json(response, 200, rows);
+      }
+
+      if (request.method === "GET" && path === "/rest/v1/triagens_telegram") {
+        const { rows } = await asSession(db, session,
+          "SELECT id, received_at, tipo, categoria, tem_foto, revisao_pendente FROM public.triagens_telegram ORDER BY received_at DESC, id DESC LIMIT 50", []);
         return json(response, 200, rows);
       }
 
@@ -199,6 +219,7 @@ test("fluxo HTTP Next.js com Auth/Data API em loopback e migrações reais no Po
         ...process.env, NEXT_TELEMETRY_DISABLED: "1", PAVOLLOS_APP_ORIGIN: base,
         SUPABASE_URL: "http://" + host + ":" + upstreamPort,
         SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test_fixture",
+        PAVOLLOS_N8N_TOKEN: integrationToken, PAVOLLOS_SUPABASE_SERVER_KEY: integrationKey,
       },
     });
     let spawnError;
@@ -285,6 +306,31 @@ test("fluxo HTTP Next.js com Auth/Data API em loopback e migrações reais no Po
     const assistantCookie = getCookies(assistant);
     assert.equal((await assistant.json()).perfil.papel, "auxiliar");
 
+    const event = {
+      schema_version: "1.0", channel: "telegram", event_id: "telegram:demo:1234:5678", received_at: "2026-12-04T20:30:00Z",
+      contact: { telegram_id: "1234" }, message: { kind: "photo", media_ref: "synthetic-photo-file-id" },
+      ai_suggestion: { tipo: "urgencia", category: "abertura_residencial" },
+    };
+    const sendTriage = (body, token = integrationToken) => request("/v1/integracoes/telegram/entrada", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + token, "x-idempotency-key": event.event_id },
+      body: JSON.stringify(body),
+    });
+    assert.equal((await sendTriage(event, "invalid")).status, 401);
+    const triage = await expectedJson(await sendTriage(event), 200);
+    assert.equal(triage.resultado, "registrado");
+    assert.equal(triage.revisao_pendente, true);
+    assert.deepEqual(await expectedJson(await sendTriage(event), 200), triage);
+    assert.equal((await sendTriage({ ...event, ai_suggestion: { ...event.ai_suggestion, tipo: "duvida" } })).status, 409);
+    assert.equal((await call("/triagens/telegram")).status, 401);
+    for (const commercialCookie of [cookie, assistantCookie]) {
+      const rows = await expectedJson(await call("/triagens/telegram", "GET", undefined, commercialCookie), 200);
+      assert.equal(rows.length, 1);
+      assert.equal(rows[0].id, triage.triagem_id);
+      assert.equal(rows[0].tem_foto, true);
+      assert.deepEqual(Object.keys(rows[0]).sort(), ["categoria", "id", "received_at", "revisao_pendente", "tem_foto", "tipo"]);
+    }
+
     const customer = await expectedJson(await call("/clientes", "POST", { nome: "Cliente sintético" }, assistantCookie), 201);
     assert.equal(customer.nome, "Cliente sintético");
     const service = await expectedJson(await call("/atendimentos", "POST", {
@@ -366,6 +412,7 @@ test("fluxo HTTP Next.js com Auth/Data API em loopback e migrações reais no Po
     const tech = await login(user.tecnico.email);
     assert.equal(tech.status, 200);
     const techCookie = getCookies(tech);
+    assert.equal((await call("/triagens/telegram", "GET", undefined, techCookie)).status, 403);
     assert.equal((await call("/clientes", "GET", undefined, techCookie)).status, 403);
     assert.equal((await call("/visitas", "GET", undefined, techCookie)).status, 403);
     assert.equal((await call("/estoque/materiais", "GET", undefined, techCookie)).status, 403);
