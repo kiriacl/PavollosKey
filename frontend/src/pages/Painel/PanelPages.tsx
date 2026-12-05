@@ -9,6 +9,8 @@ import { BudgetsPage } from './BudgetsPage'
 import { HistoryPage } from './HistoryPage'
 import { OrdersPage } from './OrdersPage'
 import { SettingsPage } from './SettingsPage'
+import { VisitsPage } from './VisitsPage'
+import { StockPage } from './StockPage'
 import './dashboard.css'
 
 export function ModulePage({ id, requestId, query }: { id: ModuleId; requestId?: string; query: URLSearchParams }) {
@@ -17,7 +19,6 @@ export function ModulePage({ id, requestId, query }: { id: ModuleId; requestId?:
   if (id === 'solicitacoes') return <RequestsPage requestId={requestId} create={create} />
 
   const info = modules[id]
-  const waitingForApi = id === 'visitas' || id === 'estoque'
   const livePage = !usingMocks && {
     orcamentos: <BudgetsPage key={query.toString()} selection={{
       atendimento: query.get('atendimento') ?? undefined,
@@ -27,8 +28,8 @@ export function ModulePage({ id, requestId, query }: { id: ModuleId; requestId?:
     servicos: <OrdersPage key={query.toString()} initialOrder={query.get('ordem') ?? undefined} />,
     historico: <HistoryPage />,
     configuracoes: <SettingsPage />,
-    visitas: null,
-    estoque: null,
+    visitas: <VisitsPage />,
+    estoque: <StockPage />,
   }[id]
   return (
     <>
@@ -45,12 +46,10 @@ export function ModulePage({ id, requestId, query }: { id: ModuleId; requestId?:
           <span className="icon-tile">
             <Icon name={info.icon} size={25} />
           </span>
-          <StatusLabel proposal={waitingForApi}>{waitingForApi ? 'Aguardando API' : 'Disponível no modo API'}</StatusLabel>
+          <StatusLabel>Disponível no modo API</StatusLabel>
         </div>
-        <h2 id="escopo-titulo">{waitingForApi ? 'Escopo previsto' : 'O que você pode fazer com a API'}</h2>
-        <p>{id === 'visitas' ? 'A API ainda não disponibiliza agenda de visitas.'
-          : id === 'estoque' ? 'A API ainda não disponibiliza cadastro e movimentações de estoque.'
-          : 'Acesse este módulo com uma sessão autenticada no modo API.'}</p>
+        <h2 id="escopo-titulo">O que você pode fazer com a API</h2>
+        <p>Acesse este módulo com uma sessão autenticada no modo API.</p>
         <ul>
           {info.scope.map((item) => (
             <li key={item}>{item}</li>

@@ -77,6 +77,13 @@ export const money: Validator = (value) => {
 
 export const itemFields = { escopo: required(text(1000)), valor: required(money) };
 
+export function wholeNumber(min: number, max: number): Validator {
+  return (value) => {
+    if (typeof value !== "number" || !Number.isSafeInteger(value) || value < min || value > max) reject();
+    return value;
+  };
+}
+
 export const items: Validator = (value) => {
   if (!Array.isArray(value) || value.length > 100) reject();
   return value.map((entry: unknown) => {

@@ -31,6 +31,7 @@ const rpcQueries = new Map([
   ["mvp_operacoes", "SELECT public.mvp_operacoes($1, $2::jsonb) AS value"],
   ["mvp_orcamentos", "SELECT public.mvp_orcamentos($1, $2::jsonb) AS value"],
   ["mvp_ordens", "SELECT public.mvp_ordens($1, $2::jsonb) AS value"],
+  ["mvp_oficina", "SELECT public.mvp_oficina($1, $2::jsonb) AS value"],
   ["vincular_colaborador", "SELECT public.vincular_colaborador($1, $2, $3::public.papel_usuario) AS value"],
 ]);
 
@@ -41,6 +42,7 @@ async function prepareDatabase(db) {
     "supabase/migrations/003_clientes_atendimentos.sql",
     "supabase/migrations/004_cotacoes_orcamentos.sql",
     "supabase/migrations/005_ordens_servico.sql",
+    "supabase/migrations/007_visitas_estoque.sql",
   ]) {
     await db.exec(await readFile(new URL(path, root), "utf8"));
   }
@@ -287,6 +289,33 @@ test("fluxo HTTP Next.js com Auth/Data API em loopback e migrações reais no Po
       cliente_id: customer.id, canal_entrada: "whatsapp", descricao: "Atendimento de teste",
     }, assistantCookie), 201);
     assert.equal(service.status, "aberto");
+    const schedule = { agendada_para: "2026-12-08T10:00:00-03:00", endereco: "Endereço sintético", taxa: 35.5 };
+    const visit = await expectedJson(await call("/visitas", "POST",
+      { atendimento_id: service.id, ...schedule }, assistantCookie), 201);
+    const rescheduled = { ...schedule, agendada_para: "2026-12-09T10:00:00-03:00", taxa: 40 };
+    await expectedJson(await call("/visitas/" + visit.id, "PATCH", rescheduled, cookie), 200);
+    const visits = await expectedJson(await call("/visitas", "GET", undefined, cookie), 200);
+    assert.equal(visits[0].id, visit.id);
+    assert.equal(visits[0].atendimento_id, service.id);
+    assert.equal(visits[0].taxa, 40);
+    await expectedJson(await call("/visitas/" + visit.id + "/status", "POST", { status: "realizada" }, cookie), 200);
+    assert.equal((await call("/visitas/" + visit.id, "PATCH", schedule, cookie)).status, 409);
+    const updatedVisits = await expectedJson(await call("/visitas", "GET", undefined, cookie), 200);
+    assert.equal(updatedVisits[0].status, "realizada");
+
+    const materialPayload = { codigo: "test-01", nome: "Material sintético", unidade: "un", minimo: 2 };
+    const material = await expectedJson(await call("/estoque/materiais", "POST", materialPayload, cookie), 201);
+    assert.equal((await call("/estoque/materiais", "POST", { ...materialPayload, codigo: "TEST-01" }, cookie)).status, 409);
+    const movementPath = "/estoque/materiais/" + material.id + "/movimentacoes";
+    const entry = await expectedJson(await call(movementPath, "POST", { tipo: "entrada", quantidade: 8, motivo: "Compra" }, cookie), 201);
+    assert.equal(entry.saldo, 8);
+    const outputs = await Promise.all([1, 2].map(() =>
+      call(movementPath, "POST", { tipo: "saida", quantidade: 6, motivo: "Uso" }, assistantCookie)));
+    assert.deepEqual(outputs.map((response) => response.status).sort(), [201, 409]);
+    const materials = await expectedJson(await call("/estoque/materiais", "GET", undefined, cookie), 200);
+    assert.equal(materials[0].quantidade, 2);
+    const movements = await expectedJson(await call(movementPath, "GET", undefined, cookie), 200);
+    assert.deepEqual(movements.map((movement) => movement.saldo), [2, 8]);
     const quote = await expectedJson(await call("/atendimentos/" + service.id + "/cotacoes", "POST", {
       tipo: "inicial",
     }, assistantCookie), 201);
@@ -333,6 +362,11 @@ test("fluxo HTTP Next.js com Auth/Data API em loopback e migrações reais no Po
     assert.equal(tech.status, 200);
     const techCookie = getCookies(tech);
     assert.equal((await call("/clientes", "GET", undefined, techCookie)).status, 403);
+    assert.equal((await call("/visitas", "GET", undefined, techCookie)).status, 403);
+    assert.equal((await call("/estoque/materiais", "GET", undefined, techCookie)).status, 403);
+    const technician = sessions.find(({ identity }) => identity.id === user.tecnico.id);
+    await assert.rejects(asSession(db, technician, "SELECT public.mvp_oficina('listar_materiais', '{}'::jsonb)", []), { code: "42501" });
+    await assert.rejects(asSession(db, technician, "SELECT * FROM pavollos_admin.materiais", []), { code: "42501" });
     assert.equal((await call(orderPath + "/atribuir", "POST", assignment, techCookie)).status, 403);
     const ownOrders = await expectedJson(await call("/ordens-servico", "GET", undefined, techCookie), 200);
     assert.deepEqual(ownOrders.map((entry) => entry.id), [order.id]);

@@ -52,7 +52,10 @@ Depois de atualizar o modelo, envie um novo link. A página valida o token quand
 | `003_clientes_atendimentos.sql` | Clientes, atendimentos, técnicos disponíveis e histórico comercial. |
 | `004_cotacoes_orcamentos.sql` | Cotações, versões, itens, entrega, decisão e expiração do orçamento. |
 | `005_ordens_servico.sql` | Emissão idempotente, atribuição, execução, cancelamento e histórico da OS. |
+| `007_visitas_estoque.sql` | Agenda vinculada a atendimentos, materiais e histórico de movimentações. |
 
 Aplique 002–005 em ordem, uma única vez, com o mesmo papel administrativo autorizado. Confirme o DDL implantado das oito tabelas, os enums, a unicidade de item por OS, as FKs e as políticas antes da execução em homologação. Quando a base já estiver no projeto remoto, reconcilie seu histórico antes de considerar qualquer aplicação pelo CLI. O SQL incremental pode ser revisado e executado por um operador autorizado no SQL Editor, um arquivo por vez. Preserve a base existente e verifique cada etapa antes de seguir.
+
+Aplique 007 uma vez após confirmar a implantação de 002–005. A migração cria três tabelas no esquema privado `pavollos_admin` e a função `public.mvp_oficina`. A versão inicial foi aplicada pelo SQL Editor como `006_visitas_estoque.sql`; o arquivo foi renumerado sem alterações no SQL. Se os objetos já existirem, confira o estado antes de reconciliar o histórico e não execute o arquivo novamente. Use o mesmo operador que é dono de `pavollos_admin` e das funções do fluxo comercial. Confirme o acesso para proprietário e auxiliar ativos, a recusa para técnico e a proteção das tabelas contra acesso direto.
 
 `tests/fixtures/001_schema_historico.sql` é uma reconstrução para o PostgreSQL em memória. Ele contém uma camada Auth de teste e fica fora de `migrations/`. A checagem com essa base cobre o contrato histórico. A aceitação do esquema implantado requer conferência e teste no ambiente autorizado.

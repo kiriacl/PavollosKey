@@ -1,12 +1,12 @@
 import type { Role } from "./session";
 import {
-  choice, dateTime, email, itemFields, items, nullable, optional,
+  choice, dateTime, email, itemFields, items, money, nullable, optional, wholeNumber,
   pagination, required, text, uuid,
 } from "./validation";
 import type { Fields } from "./validation";
 
 type Method = "GET" | "POST" | "PATCH";
-type Target = "mvp_operacoes" | "mvp_orcamentos" | "mvp_ordens" | "vincular_colaborador" | "perfil" | "painel";
+type Target = "mvp_operacoes" | "mvp_orcamentos" | "mvp_ordens" | "mvp_oficina" | "vincular_colaborador" | "perfil" | "painel";
 
 type Route = {
   method: Method;
@@ -26,6 +26,7 @@ const canal = choice("presencial", "whatsapp");
 const contato = { telefone: optional(nullable(text(40))), email: optional(nullable(email)) };
 const motivo = { motivo: required(text(1000)) };
 const decisao = { canal_aceite: required(canal), evidencia_aceite: required(text(2000)) };
+const agenda = { agendada_para: required(dateTime), endereco: required(text(500)), taxa: required(money) };
 
 function routesFor(target: Target, entries: Omit<Route, "target">[]): Route[] {
   return entries.map((entry) => ({ target, ...entry }));
@@ -83,6 +84,23 @@ export const routes: Route[] = [
     { method: "POST", path: "ordens-servico/:id/concluir", action: "concluir_ordem", roles: tecnico },
     { method: "POST", path: "ordens-servico/:id/cancelar", action: "cancelar_ordem", roles: proprietario, fields: motivo },
     { method: "GET", path: "ordens-servico/:id/historico", action: "historico_ordem", roles: equipe, fields: pagination },
+  ]),
+  ...routesFor("mvp_oficina", [
+    { method: "GET", path: "visitas", action: "listar_visitas", roles: comercial, fields: pagination },
+    { method: "POST", path: "visitas", action: "agendar_visita", roles: comercial, status: 201,
+      fields: { atendimento_id: required(uuid), ...agenda } },
+    { method: "PATCH", path: "visitas/:id", action: "reagendar_visita", roles: comercial, fields: agenda },
+    { method: "POST", path: "visitas/:id/status", action: "alterar_visita", roles: comercial,
+      fields: { status: required(choice("realizada", "cancelada")) } },
+    { method: "GET", path: "estoque/materiais", action: "listar_materiais", roles: comercial, fields: pagination },
+    { method: "POST", path: "estoque/materiais", action: "cadastrar_material", roles: comercial, status: 201,
+      fields: { codigo: required(text(40)), nome: required(text(120)), unidade: required(text(30)),
+        minimo: required(wholeNumber(0, 1_000_000_000)) } },
+    { method: "GET", path: "estoque/materiais/:id/movimentacoes", action: "listar_movimentos", roles: comercial,
+      fields: pagination },
+    { method: "POST", path: "estoque/materiais/:id/movimentacoes", action: "movimentar_material", roles: comercial,
+      status: 201, fields: { tipo: required(choice("entrada", "saida")), quantidade: required(wholeNumber(1, 1_000_000_000)),
+        motivo: required(text(500)) } },
   ]),
 ];
 

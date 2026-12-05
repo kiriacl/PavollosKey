@@ -128,7 +128,7 @@ export function LandingPage() {
               <p>Explore os módulos para ver como indicadores, cadastros, propostas e ordens se conectam.</p>
             </div>
             <PanelPreview />
-            <p className="product-scope">Orçamentos, ordens e histórico funcionam com a API. Agenda de visitas e estoque estão planejados.</p>
+            <p className="product-scope">Orçamentos, ordens, histórico, agenda de visitas e estoque estão disponíveis no painel integrado.</p>
           </div>
         </section>
         <FieldUse />

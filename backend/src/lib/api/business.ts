@@ -18,7 +18,7 @@ function validated(input: Input, schema: Fields) {
 function panel(role: Role) {
   const atalhos = role === "tecnico"
     ? ["servicos", "historico"]
-    : ["clientes", "solicitacoes", "orcamentos", "servicos", "historico"];
+    : ["clientes", "solicitacoes", "orcamentos", "servicos", "visitas", "estoque", "historico"];
   return { estabelecimento: process.env.PAVOLLOS_ESTABELECIMENTO?.trim() || "PávollosKeys", atalhos };
 }
 

@@ -133,3 +133,20 @@ Crie uma versão em rascunho, adicione pelo menos um item e registre o envio. Es
 O fluxo da ordem é `aguardando_atribuicao` → `atribuida` → `em_execucao` → `concluida`. O proprietário pode cancelar antes da conclusão e informar o motivo. É seguro repetir a criação para o mesmo item. A API devolve a ordem existente, inclusive cancelada. Técnico vê apenas as ordens atribuídas a ele. Reatribuir remove o acesso do técnico anterior.
 
 `Evento` inclui `id`, `ator_id`, `ocorrido_em`, `tipo_evento` (`status` ou `atribuicao`), `status_anterior`, `status_novo`, `tecnico_anterior_id`, `tecnico_novo_id` e `motivo`. O histórico da ordem inclui `ordem_servico_id`. O histórico consolidado também pode trazer `atendimento_id` e `orcamento_id`. Referências e campos de estado podem ser nulos conforme o tipo de evento.
+
+## Visitas e estoque
+
+As rotas exigem perfil comercial ativo. Requerem a migração `007_visitas_estoque.sql`. As listas usam a paginação comum.
+
+| Método e rota | Entrada |
+| --- | --- |
+| `GET /api/visitas` | Paginação |
+| `POST /api/visitas` | `atendimento_id`, `agendada_para` (ISO 8601 com fuso), `endereco`, `taxa` |
+| `PATCH /api/visitas/:id` | `agendada_para`, `endereco`, `taxa` |
+| `POST /api/visitas/:id/status` | `status` igual a `realizada` ou `cancelada` |
+| `GET /api/estoque/materiais` | Paginação |
+| `POST /api/estoque/materiais` | `codigo`, `nome`, `unidade`, `minimo` |
+| `GET /api/estoque/materiais/:id/movimentacoes` | Paginação |
+| `POST /api/estoque/materiais/:id/movimentacoes` | `tipo` (`entrada` ou `saida`), `quantidade` inteira positiva, `motivo` |
+
+O cadastro e o reagendamento de visitas exigem atendimento aberto. Visitas realizadas ou canceladas permanecem no histórico da agenda. O material começa com saldo zero. Cada movimentação atualiza o saldo e grava um evento na mesma transação. Uma saída acima do saldo é recusada.
