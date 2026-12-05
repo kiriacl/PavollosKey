@@ -1,22 +1,22 @@
 /* Os componentes usam papéis semânticos. Os temas alteram a paleta em um único lugar. */
 :root {
   color-scheme: light;
-  --canvas: #f3f4ec;
-  --surface: #fcfcf7;
-  --surface-subtle: #e7eadf;
-  --surface-raised: #fcfcf7;
-  --text: #19241b;
-  --muted: #506153;
-  --border: #d1dacd;
-  --field-border: #748676;
-  --accent: #3a602d;
-  --accent-hover: #294522;
-  --accent-subtle: #e6eedb;
-  --focus: #3a602d;
-  --action: #b9df71;
-  --action-hover: #c9eb92;
-  --action-text: #172416;
-  --action-line: #849e5c;
+  --canvas: #f6f8f5;
+  --surface: #fff;
+  --surface-subtle: #f0f4f0;
+  --surface-raised: #fff;
+  --text: #172420;
+  --muted: #546660;
+  --border: #dfe7e1;
+  --field-border: #889b91;
+  --accent: #176b50;
+  --accent-hover: #10513d;
+  --accent-subtle: #e1f3e9;
+  --focus: #217e5f;
+  --action: #176b50;
+  --action-hover: #10543e;
+  --action-text: #fff;
+  --action-line: #176b50;
   --success: #145744;
   --success-bg: #e2f3ec;
   --success-mark: #237c61;
@@ -29,18 +29,18 @@
   --neutral: #4c5b6e;
   --neutral-bg: #edf1f6;
   --neutral-mark: #697a90;
-  --chart-accent: #628157;
+  --chart-accent: #248762;
 
-  --night: #141e16;
-  --night-surface: #1d2a20;
-  --night-line: #3c5141;
-  --night-panel: #25362a;
-  --night-text: #f0f4eb;
-  --night-muted: #b5c8b7;
-  --night-accent-bg: #2d442f;
-  --signal: #b9df71;
-  --radius-control: .4rem;
-  --radius-surface: .65rem;
+  --night: #152822;
+  --night-surface: #1c332b;
+  --night-line: #365249;
+  --night-panel: #233d34;
+  --night-text: #f1f8f3;
+  --night-muted: #b2c9bd;
+  --night-accent-bg: #244a3c;
+  --signal: #a6e9c8;
+  --radius-control: .6rem;
+  --radius-surface: .95rem;
   --radius-pill: 99rem;
   --space-1: .25rem;
   --space-2: .5rem;
@@ -50,29 +50,31 @@
   --space-6: 2rem;
   --space-7: 3rem;
   --touch-target: 2.75rem;
-  --shadow-raised: 0 8px 28px #1c302210;
-  --shadow-dialog: 0 18px 64px #0b180e45;
-  --backdrop: #0a140db0;
+  --shadow-raised: 0 8px 28px #173b2c12;
+  --shadow-dialog: 0 18px 64px #0c21184d;
+  --backdrop: #0d2019a8;
   --motion-fast: 160ms ease;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #101912;
-  --night: #0b110d;
-  --surface: #19251d;
-  --surface-subtle: #202f24;
-  --surface-raised: #242f26;
-  --text: #eff5ed;
-  --muted: #b6c8b9;
-  --border: #435847;
-  --field-border: #758a79;
-  --accent: #c7e992;
-  --accent-hover: #dcefbc;
-  --accent-subtle: var(--night-accent-bg);
-  --focus: #c7e992;
-  --action: #b9df71;
-  --action-hover: #c9eb92;
+  --canvas: #101c18;
+  --night: #0e231c;
+  --surface: #182a23;
+  --surface-subtle: #20352c;
+  --surface-raised: #23382f;
+  --text: #edf7f0;
+  --muted: #b7cbbf;
+  --border: #314b40;
+  --field-border: #7b9c8a;
+  --accent: #a6e9c8;
+  --accent-hover: #c2f4da;
+  --accent-subtle: #254638;
+  --focus: #a6e9c8;
+  --action: #a6e9c8;
+  --action-hover: #c2f4da;
+  --action-text: #112b21;
+  --action-line: #a6e9c8;
   --success: #9ce0c7;
   --success-bg: #1b3732;
   --success-mark: #67c9a4;
@@ -85,7 +87,7 @@
   --neutral: #c8d4e2;
   --neutral-bg: #273445;
   --neutral-mark: #95aac3;
-  --chart-accent: #a0c784;
+  --chart-accent: #79cba5;
   --shadow-raised: 0 8px 28px #0002;
 }
 
@@ -94,12 +96,17 @@
   --text: var(--night-text);
   --muted: var(--night-muted);
   --accent: var(--signal);
-  --accent-hover: #dcefbc;
+  --accent-hover: #c2f4da;
   --accent-subtle: var(--night-accent-bg);
   --focus: var(--signal);
   --surface: var(--night-surface);
+  --surface-subtle: var(--night-panel);
   --border: var(--night-line);
-  --field-border: #6d856e;
+  --field-border: #78998c;
+  --action: var(--signal);
+  --action-hover: #c2f4da;
+  --action-text: #112b21;
+  --action-line: var(--signal);
 }
 
 .theme-toggle {

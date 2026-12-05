@@ -73,7 +73,7 @@ A autorização é aplicada pelo servidor e pelas funções PostgreSQL. As telas
 
 **Interface.** A landing page tem navegação por capítulo, uma jornada acessível por controles manuais e uma prévia do produto com abas. O painel reutiliza a barra de navegação em um menu modal nas telas menores. Há link para pular ao conteúdo, indicação da página atual, foco no título ao navegar e fechamento do menu com Escape.
 
-**Movimento.** A página revela as demandas e as reúne em uma fila com animações CSS vinculadas à rolagem quando o navegador oferece suporte. Em telas amplas e altas, o painel de jornada acompanha a etapa sob o centro da janela. A rolagem continua nativa e os botões também permitem escolher uma etapa. Em telas estreitas ou baixas, a jornada usa navegação compacta. Com movimento reduzido, os mesmos registros são apresentados estaticamente.
+**Jornada.** Em telas amplas e altas, o painel do atendimento acompanha a etapa sob o centro da janela. É possível escolher uma etapa pelos botões da lista ou avançar pelos controles da ficha. Em telas estreitas ou baixas, a navegação usa os botões Anterior e Próxima.
 
 **Dados.** A visão geral usa `useDashboard` para os dados administrativos e `usePanelContext` para os atalhos. O módulo de Clientes usa `useClients` para a lista, a pesquisa e a paginação. As consultas reutilizam o carregamento, o cancelamento e a nova tentativa de `useAsyncData`. Os serviços escolhem a amostra ou a API REST conforme a configuração de ambiente. O estabelecimento “Chaveiro Horizonte” e os registros da amostra são fictícios.
 

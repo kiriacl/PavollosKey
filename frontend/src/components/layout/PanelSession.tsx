@@ -5,6 +5,7 @@ import { getProfile, login, logout, type Profile } from '../../services/auth'
 import { apiErrorMessage, HttpError, sessionExpired, usingMocks } from '../../services/http'
 import { Brand } from '../ui/Brand'
 import { DataState } from '../ui/DataState'
+import { Icon } from '../ui/Icon'
 import { ThemeToggle } from '../ui/ThemeToggle'
 
 export function PanelSession({ children }: { children: (profile: Profile | null, signOut?: () => Promise<void>) => ReactNode }) {
@@ -31,20 +32,30 @@ function LiveSession({ children }: { children: (profile: Profile, signOut: () =>
 
   const denied = result.status === 'error' && result.error instanceof HttpError && [401, 403].includes(result.error.status)
   return (
-    <main id="conteudo" className="missing-page" tabIndex={-1}>
-      <section className="scope-card session-card">
-        <div className="session-top"><Brand /><ThemeToggle /></div>
-        <h1>Acesso ao painel</h1>
-        {override === undefined && result.status === 'loading' ? (
-          <DataState status="loading" message="Verificando a sessão…" />
-        ) : override === undefined && result.status === 'error' && !denied ? (
-          <DataState status="error" message="Não foi possível verificar a sessão." onRetry={retry} />
-        ) : (
-          <LoginForm onLogin={setOverride} profileDenied={override === undefined && denied
-            && result.error instanceof HttpError && result.error.status === 403} />
-        )}
-        <a className="text-link" href="#inicio">Voltar ao início</a>
-      </section>
+    <main id="conteudo" className="session-page" tabIndex={-1}>
+      <header className="session-top"><Brand /><ThemeToggle /></header>
+      <div className="session-layout">
+        <div className="session-banner" data-surface="night">
+          <span className="icon-tile"><Icon name="lock" size={25} /></span>
+          <div>
+            <p className="session-banner-title">Sua oficina, em um só painel</p>
+            <p>Gerencie clientes, orçamentos e ordens de serviço do início à conclusão.</p>
+          </div>
+        </div>
+        <section className="session-content" aria-labelledby="session-title">
+          <h1 id="session-title">Acesso ao painel</h1>
+          <p>Use o e-mail e a senha da sua conta.</p>
+          {override === undefined && result.status === 'loading' ? (
+            <DataState status="loading" message="Verificando a sessão…" />
+          ) : override === undefined && result.status === 'error' && !denied ? (
+            <DataState status="error" message="Não foi possível verificar a sessão." onRetry={retry} />
+          ) : (
+            <LoginForm onLogin={setOverride} profileDenied={override === undefined && denied
+              && result.error instanceof HttpError && result.error.status === 403} />
+          )}
+          <a className="session-back" href="#inicio"><Icon name="arrow" size={17} />Voltar ao início</a>
+        </section>
+      </div>
     </main>
   )
 }
@@ -71,10 +82,10 @@ function LoginForm({ onLogin, profileDenied }: { onLogin: (profile: Profile) => 
     }
   }
   return (
-    <form className="operation-form" onSubmit={submit}>
+    <form className="operation-form session-form" onSubmit={submit}>
       <label>E-mail<input name="email" type="email" autoComplete="username" maxLength={254} required disabled={busy} /></label>
       <label>Senha<input name="password" type="password" autoComplete="current-password" maxLength={1024} required disabled={busy} /></label>
-      {(error || profileDenied) && <p role="alert">{error || 'Esta conta precisa de um perfil ativo para acessar o painel.'}</p>}
+      {(error || profileDenied) && <p className="form-error" role="alert">{error || 'Esta conta precisa de um perfil ativo para acessar o painel.'}</p>}
       <button className="button button-primary" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
     </form>
   )

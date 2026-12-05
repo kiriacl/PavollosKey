@@ -42,7 +42,7 @@ export function OperationForm({ label, run, onSuccess, onBusy, children }: {
         {children}
         <button className="button button-primary" type="submit">{busy ? 'Salvando…' : label}</button>
       </fieldset>
-      {error && <p role="alert">{error}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
     </form>
   )
 }

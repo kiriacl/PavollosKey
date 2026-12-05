@@ -45,57 +45,57 @@ function Overview() {
         <div><dt>Pendentes</dt><dd>{open.length}</dd></div>
         <div><dt>Serviços em andamento</dt><dd>{running}</dd></div>
       </dl>
-      <section className="demo-activity" aria-label="Evolução das solicitações">
-        <div className="demo-activity-title"><strong>Solicitações por mês</strong><span>Últimos seis meses da amostra</span></div>
-        <ul className="demo-graph">
-          {months.map(({ key, label, total }) => (
-            <li key={key}>
-              <div className="demo-bar" style={{ height: `${(total / scale) * 75}%` }} aria-hidden="true" />
-              <span className="sr-only">{total} solicitações em </span><span>{label}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <div className="demo-list-title">Solicitações recentes</div>
-      <ul className="demo-rows">
-        {recent.map((request) => (
-          <li key={request.id}>
-            <div><strong>{request.tipoServico}</strong><span>{clients.get(request.clienteId)}</span></div>
-            <Status status={request.status} />
-          </li>
-        ))}
-      </ul>
-    </>
-  )
-}
-
-export function HeroPanel() {
-  return (
-    <div className="product-window hero-window" role="group" aria-label="Prévia do Dashboard com dados de demonstração">
-      <div className="product-toolbar">
-        <span><BrandMark /> <strong>Painel da oficina</strong></span><span>Dados de demonstração</span>
-      </div>
-      <div className="hero-window-body">
-        <div className="product-rail" aria-hidden="true">
-          {tabs.map(({ id, icon }, index) => <span key={id} data-selected={index === 0}><Icon name={icon} size={17} /></span>)}
-        </div>
-        <div className="product-overview hero-operations">
-          <p className="product-heading">O que pede atenção</p>
-          <dl className="demo-stats hero-operations-stats">
-            <div><dt>Atendimentos em aberto</dt><dd>{open.length}</dd></div>
-            <div><dt>Serviços em execução</dt><dd>{running}</dd></div>
-          </dl>
-          <p className="demo-list-title">Fila de atendimento</p>
+      <div className="demo-overview-grid">
+        <section className="demo-box" aria-label="Evolução das solicitações">
+          <div className="demo-activity-title"><strong>Solicitações por mês</strong><span>Últimos seis meses da amostra</span></div>
+          <ul className="demo-graph">
+            {months.map(({ key, label, total }) => (
+              <li key={key}>
+                <span className="sr-only">{total} solicitações em </span>
+                <div className="demo-graph-column" aria-hidden="true">
+                  <div className="demo-bar" style={{ height: `${(total / scale) * 85}%` }} />
+                </div>
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="demo-box" aria-label="Solicitações recentes">
+          <div className="demo-list-title">Solicitações recentes</div>
           <ul className="demo-rows">
-            {open.slice(0, 2).map((request) => (
+            {recent.map((request) => (
               <li key={request.id}>
                 <div><strong>{request.tipoServico}</strong><span>{clients.get(request.clienteId)}</span></div>
                 <Status status={request.status} />
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       </div>
+    </>
+  )
+}
+
+export function HeroPanel() {
+  const request = open[0]
+  return (
+    <div className="hero-preview" role="group" aria-label="Prévia com dados de demonstração">
+      <div className="hero-preview-heading">
+        <span className="feature-icon"><Icon name="panel" size={19} /></span>
+        <div><strong>Fila de atendimento</strong><span>Prévia demonstrativa</span></div>
+      </div>
+      <dl className="hero-preview-stats">
+        <div><dt>Em aberto</dt><dd>{open.length}</dd></div>
+        <div><dt>Serviços em execução</dt><dd>{running}</dd></div>
+      </dl>
+      {request && (
+        <ul className="demo-rows">
+          <li>
+            <div><strong>{request.tipoServico}</strong><span>{clients.get(request.clienteId)}</span></div>
+            <Status status={request.status} />
+          </li>
+        </ul>
+      )}
     </div>
   )
 }

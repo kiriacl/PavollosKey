@@ -52,6 +52,7 @@ Depois de atualizar o modelo, envie um novo link. A página valida o token quand
 | `003_clientes_atendimentos.sql` | Clientes, atendimentos, técnicos disponíveis e histórico comercial. |
 | `004_cotacoes_orcamentos.sql` | Cotações, versões, itens, entrega, decisão e expiração do orçamento. |
 | `005_ordens_servico.sql` | Emissão idempotente, atribuição, execução, cancelamento e histórico da OS. |
+| `006_historico_categorias.sql` | Histórico por categoria e classificação do resultado da visita. |
 | `007_visitas_estoque.sql` | Agenda vinculada a atendimentos, materiais e histórico de movimentações. |
 
 Aplique 002–005 em ordem, uma única vez, com o mesmo papel administrativo autorizado. Confirme o DDL implantado das oito tabelas, os enums, a unicidade de item por OS, as FKs e as políticas antes da execução em homologação. Quando a base já estiver no projeto remoto, reconcilie seu histórico antes de considerar qualquer aplicação pelo CLI. O SQL incremental pode ser revisado e executado por um operador autorizado no SQL Editor, um arquivo por vez. Preserve a base existente e verifique cada etapa antes de seguir.

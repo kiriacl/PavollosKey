@@ -4,6 +4,7 @@ import { RequestFilters } from '../../components/requests/RequestFilters'
 import { RequestTable } from '../../components/requests/RequestTable'
 import { DataState } from '../../components/ui/DataState'
 import { Icon } from '../../components/ui/Icon'
+import { ModuleHeading } from '../../components/ui/ModuleHeading'
 import { useRequests } from '../../hooks/useRequests'
 import { panelHref, parseRoute } from '../../routes/routes'
 import { usingMocks } from '../../services/http'
@@ -68,16 +69,13 @@ export function RequestsPage({ requestId, create = false }: { requestId?: string
 
   return (
     <div className="requests-page">
-      <div className="panel-intro requests-intro">
-        <div>
-          <h1 ref={headingRef} tabIndex={-1}>Solicitações</h1>
-          {usingMocks && <p className="request-note">As alterações da demonstração são descartadas ao recarregar a página.</p>}
-        </div>
+      <ModuleHeading title="Solicitações" icon="requests" headingRef={headingRef}
+        description="Registre pedidos de serviço e acompanhe cada atendimento.">
         <button type="button" className="button button-primary" ref={newRequestRef}
           disabled={!data?.clients.size} onClick={() => open({ mode: 'create' })}>
           <Icon name="plus" size={19} /> Nova solicitação
         </button>
-      </div>
+      </ModuleHeading>
       <p className={notice ? 'form-notice' : 'sr-only'} role="status">{notice}</p>
       {list.result.status === 'loading' && <DataState status="loading" message="Carregando as solicitações e os clientes…" />}
       {list.result.status === 'error' && (
@@ -85,9 +83,12 @@ export function RequestsPage({ requestId, create = false }: { requestId?: string
           onRetry={() => { headingRef.current?.focus(); list.retry() }} />
       )}
       {data && (
-        <section className="requests-list" aria-labelledby="request-list-title">
+        <section className="requests-list module-surface" aria-labelledby="request-list-title">
           <div className="request-list-tools">
-            <h2 id="request-list-title" ref={listHeadingRef} tabIndex={-1}>{heading}</h2>
+            <div className="module-list-heading">
+              <h2 id="request-list-title" ref={listHeadingRef} tabIndex={-1}>Atendimentos</h2>
+              <span className="module-count">{heading}</span>
+            </div>
             {data.clients.size === 0 && (
               <p className="request-note">
                 <a className="text-link" href={panelHref('clientes', { acao: 'novo' })}>Cadastre um cliente</a> para registrar uma solicitação.
@@ -102,10 +103,10 @@ export function RequestsPage({ requestId, create = false }: { requestId?: string
             <RequestTable requests={list.items} clients={data.clients}
               onView={(id) => open({ mode: 'view', id })} onEdit={(id) => open({ mode: 'edit', id })} />
           )}
-          <div className="request-list-footer">
+          <div className="module-list-footer">
             <p className="request-note" role="status">{summary}</p>
             {list.lastPage > 1 && (
-              <nav className="request-pagination" aria-label="Páginas de solicitações">
+              <nav className="module-pagination" aria-label="Páginas de solicitações">
                 <button type="button" aria-disabled={list.page === 1} onClick={() => changePage(list.page - 1)}>Anterior</button>
                 <button type="button" aria-disabled={list.page === list.lastPage} onClick={() => changePage(list.page + 1)}>Próxima</button>
               </nav>
@@ -113,6 +114,7 @@ export function RequestsPage({ requestId, create = false }: { requestId?: string
           </div>
         </section>
       )}
+      {usingMocks && <p className="module-mode-note">As alterações da demonstração são descartadas ao recarregar a página.</p>}
       {selection && data && (selection.mode !== 'create' || data.clients.size > 0) && (
         <RequestDialog selection={selection} clients={data.clients} onDismiss={dismiss}
           onEdit={(id) => setSelection({ mode: 'edit', id })}

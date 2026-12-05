@@ -15,6 +15,7 @@ const seed: Omit<ServiceRequest, 'criadoEm' | 'atualizadoEm' | 'endereco' | 'obs
     id: 'SOL-013', clienteId: 'demo-3', tipoServico: 'Troca de fechadura',
     dataSolicitacao: '2026-11-16', origem: 'presencial', status: 'resolvida',
     descricao: 'Pediu a substituição da fechadura da porta principal.',
+    servicoAprovado: true,
   },
   {
     id: 'SOL-012', clienteId: 'demo-4', tipoServico: 'Instalação de fechadura digital',
@@ -30,11 +31,13 @@ const seed: Omit<ServiceRequest, 'criadoEm' | 'atualizadoEm' | 'endereco' | 'obs
     id: 'SOL-010', clienteId: 'demo-6', tipoServico: 'Abertura de veículo',
     dataSolicitacao: '2026-10-31', origem: 'whatsapp', status: 'resolvida',
     descricao: 'Solicitou atendimento para recuperar a chave deixada no veículo.',
+    servicoAprovado: true,
   },
   {
     id: 'SOL-009', clienteId: 'demo-7', tipoServico: 'Troca de cilindro',
     dataSolicitacao: '2026-10-24', origem: 'telefone', status: 'cancelada',
     descricao: 'Pediu avaliação para substituição do cilindro.',
+    resultadoVisita: 'visita_cancelada',
   },
   {
     id: 'SOL-008', clienteId: 'demo-8', tipoServico: 'Reparo de fechadura',
@@ -55,6 +58,7 @@ const seed: Omit<ServiceRequest, 'criadoEm' | 'atualizadoEm' | 'endereco' | 'obs
     id: 'SOL-005', clienteId: 'demo-11', tipoServico: 'Instalação de fechadura',
     dataSolicitacao: '2026-08-19', origem: 'site', status: 'resolvida',
     descricao: 'Solicitou a instalação de uma fechadura em porta interna.',
+    resultadoVisita: 'somente_visita',
   },
   {
     id: 'SOL-004', clienteId: 'demo-12', tipoServico: 'Regulagem de fechadura',

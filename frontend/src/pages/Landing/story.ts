@@ -1,12 +1,5 @@
 import type { IconName } from '../../components/ui/Icon'
 
-export const incoming = [
-  { time: '08:12', title: 'Abertura residencial', person: 'Mariana Costa', source: 'WhatsApp', note: 'Fiquei do lado de fora. Você consegue vir hoje?', status: 'Recebido', icon: 'requests' },
-  { time: '08:19', title: 'Cópia de chave', person: 'Rafael Almeida', source: 'Ligação', note: 'Precisando de uma chave reserva para o carro.', status: 'A confirmar', icon: 'phone' },
-  { time: '08:34', title: 'Troca de fechadura', person: 'Camila Nogueira', source: 'Orçamento', note: 'A proposta saiu ontem. Falta confirmar o aceite.', status: 'Aguardando aceite', icon: 'quote' },
-  { time: '08:47', title: 'Instalação de fechadura', person: 'João Mendes', source: 'Ordem de serviço', note: 'Equipe atribuída. A execução ainda não começou.', status: 'Atribuída', icon: 'tools' },
-] satisfies ReadonlyArray<{ time: string; title: string; person: string; source: string; note: string; status: string; icon: IconName }>
-
 interface StoryStep {
   title: string
   text: string

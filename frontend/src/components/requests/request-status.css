@@ -32,6 +32,8 @@
   color: var(--request-ink);
   font-size: 0.77rem;
   font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: normal;
 }
 
 .request-pill i {

@@ -24,7 +24,7 @@ export default function App() {
       ? modules[route.id].title
       : {
           landing: 'Gestão para chaveiros',
-          overview: 'Central de operações',
+          overview: 'Visão geral',
           missing: 'Página não encontrada',
         }[route.page]
 

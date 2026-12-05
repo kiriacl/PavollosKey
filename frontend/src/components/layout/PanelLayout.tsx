@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { productName } from '../../brand'
 import { usePanelContext } from '../../hooks/usePanelContext'
 import { panelGroups, panelModules, workActions } from '../../routes/panelNavigation'
 import { modules, panelHref } from '../../routes/routes'
@@ -7,17 +8,18 @@ import { apiErrorMessage } from '../../services/http'
 import type { ModuleId } from '../../types/panel'
 import { Brand } from '../ui/Brand'
 import { Icon } from '../ui/Icon'
-import { StatusLabel } from '../ui/StatusLabel'
 import { ThemeToggle } from '../ui/ThemeToggle'
 import { CommandPalette } from './CommandPalette'
 import { MobileMenu } from './MobileMenu'
 import './panel-layout.css'
 
+const overviewTitle = 'Visão geral'
+
 function PanelNavigation({ current, available }: { current?: ModuleId; available: readonly ModuleId[] }) {
   return (
     <nav className="panel-nav" aria-label="Módulos do painel">
-      <a href={panelHref()} aria-current={!current ? 'page' : undefined} title="Central de operações">
-        <Icon name="grid" /><span>Central de operações</span>
+      <a href={panelHref()} aria-current={!current ? 'page' : undefined} title={overviewTitle}>
+        <Icon name="grid" size={18} /><span>{overviewTitle}</span>
       </a>
       {panelGroups.map(({ title, ids }) => {
         const visible = ids.filter((id) => available.includes(id))
@@ -26,7 +28,7 @@ function PanelNavigation({ current, available }: { current?: ModuleId; available
             <p className="nav-heading">{title}</p>
             {visible.map((id) => (
               <a href={panelHref(id)} key={id} aria-current={current === id ? 'page' : undefined} title={modules[id].title}>
-                <Icon name={modules[id].icon} /><span>{modules[id].title}</span>
+                <Icon name={modules[id].icon} size={18} /><span>{modules[id].title}</span>
               </a>
             ))}
           </div>
@@ -37,13 +39,13 @@ function PanelNavigation({ current, available }: { current?: ModuleId; available
 }
 
 function HomeLink() {
-  return <a className="home-link" href="#inicio" title="Voltar ao início"><Icon name="home" size={18} /><span>Voltar ao início</span></a>
+  return <a className="home-link" href="#inicio" title="Página inicial"><Icon name="home" size={18} /><span>Página inicial</span></a>
 }
 
 function MobileActions({ current, technical }: { current?: ModuleId; technical: boolean }) {
   const links: { id?: ModuleId; title: string }[] = [
     { title: 'Painel' },
-    ...(technical ? [] : [{ id: 'solicitacoes' as const, title: 'Chamados' }, { id: 'clientes' as const, title: 'Clientes' }]),
+    ...(technical ? [] : [{ id: 'solicitacoes' as const, title: 'Solicitações' }, { id: 'clientes' as const, title: 'Clientes' }]),
     { id: 'servicos', title: 'Serviços' },
     ...(technical ? [{ id: 'historico' as const, title: 'Histórico' }] : []),
   ]
@@ -78,10 +80,11 @@ function ProfileMenu({ profile, pending, onSignOut }: { profile: Profile; pendin
       <summary aria-label={`Menu de perfil de ${profile.nome}`}>
         <span className="panel-avatar" aria-hidden="true">{initials}</span>
         <span className="profile-label"><strong>{profile.nome}</strong><small>{roleLabels[profile.papel]}</small></span>
+        <Icon name="chevronDown" size={14} className="profile-chevron" />
       </summary>
       <div className="profile-dropdown">
         <div><strong>{profile.nome}</strong><small>{roleLabels[profile.papel]}</small></div>
-        <a href={panelHref('configuracoes')} onClick={() => menu.current?.removeAttribute('open')}>Configurações</a>
+        <a href={panelHref('configuracoes')} onClick={() => menu.current?.removeAttribute('open')}><Icon name="settings" size={17} />Configurações</a>
         <button type="button" onClick={onSignOut} disabled={pending}>{pending ? 'Saindo…' : 'Sair'}</button>
       </div>
     </details>
@@ -93,7 +96,8 @@ export function PanelLayout({ current, children, profile, onSignOut }: {
 }) {
   const available = panelModules(profile?.papel)
   const { result, retry } = usePanelContext()
-  const establishment = result.status === 'ready' ? result.data.estabelecimento : 'Pávolloskeys'
+  const establishment = result.status === 'ready' ? result.data.estabelecimento : productName
+  const pageTitle = current ? modules[current].title : overviewTitle
   const [compact, setCompact] = useState(false)
   const [palette, setPalette] = useState(false)
   const [logoutPending, setLogoutPending] = useState(false)
@@ -125,12 +129,17 @@ export function PanelLayout({ current, children, profile, onSignOut }: {
   return (
     <div className={`panel-shell${compact ? ' panel-compact' : ''}`}>
       <aside className="sidebar" data-surface="night">
-        <div className="sidebar-brand"><Brand /></div>
-        <div className="sidebar-store" title={establishment}>
-          <Icon name="shop" size={17} /><span>{establishment}</span>
+        <div className="sidebar-brand">
+          <Brand />
         </div>
         <PanelNavigation current={current} available={available} />
-        <HomeLink />
+        <div className="sidebar-footer">
+          <HomeLink />
+          <div className="sidebar-store" title={establishment}>
+            <span className="sidebar-store-icon"><Icon name="shop" size={17} /></span>
+            <div className="sidebar-store-name"><strong>{establishment}</strong><small>Estabelecimento</small></div>
+          </div>
+        </div>
       </aside>
       <div className="panel-workspace">
         <header className="panel-header">
@@ -144,21 +153,23 @@ export function PanelLayout({ current, children, profile, onSignOut }: {
               <HomeLink />
             </MobileMenu>
             <div className="panel-header-title">
-              <span>{establishment}</span>
-              <strong>{current ? modules[current].title : 'Central de operações'}</strong>
+              <span title={establishment}>{establishment}</span>
+              <Icon name="chevronRight" size={14} />
+              <strong title={pageTitle}>{pageTitle}</strong>
             </div>
           </div>
           <div className="panel-header-actions">
+            {!profile && <span className="panel-demo" title="Dados de demonstração">Demonstração</span>}
             <button type="button" className="panel-search" aria-label="Buscar no painel" aria-keyshortcuts="Control+k Meta+k"
               onClick={() => setPalette(true)}>
-              <Icon name="search" size={18} /><span>Buscar</span><kbd>Ctrl K</kbd>
+              <Icon name="search" size={18} /><span>Buscar no painel</span><kbd>Ctrl K</kbd>
             </button>
             <ThemeToggle />
             {profile && <ProfileMenu profile={profile} pending={logoutPending} onSignOut={() => void signOut()} />}
           </div>
         </header>
         <main id="conteudo" className="panel-main" tabIndex={-1}>
-          {!profile && <div className="panel-mode"><StatusLabel>Dados de demonstração</StatusLabel></div>}
+          {!profile && <p className="panel-demo-mobile">Dados de demonstração</p>}
           {result.status === 'error' && (
             <div className="panel-context-error" role="status">
               Nome do estabelecimento indisponível. <button type="button" className="text-link" onClick={retry}>Tentar novamente</button>
@@ -174,7 +185,7 @@ export function PanelLayout({ current, children, profile, onSignOut }: {
       {palette && (
         <CommandPalette onClose={() => setPalette(false)} links={[
           ...workActions(profile?.papel),
-          { title: 'Central de operações', href: panelHref(), icon: 'grid' },
+          { title: overviewTitle, href: panelHref(), icon: 'grid' },
           ...available.map((id) => ({ title: modules[id].title, href: panelHref(id), icon: modules[id].icon })),
         ]} />
       )}

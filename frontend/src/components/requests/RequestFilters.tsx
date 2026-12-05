@@ -13,10 +13,11 @@ export function RequestFilters({ filters, hasFilters, onChange, onClear }: {
   return (
     <div className="request-list-filters">
       <label className="request-list-search">
-        {usingMocks ? 'Cliente ou tipo de serviço' : 'Cliente ou descrição'}
+        Buscar solicitação
         <span>
           <Icon name="search" size={18} />
           <input id="request-list-search" type="search" value={filters.text}
+            placeholder={usingMocks ? 'Cliente ou tipo de serviço' : 'Cliente ou descrição'}
             onChange={(event) => onChange({ ...filters, text: event.target.value })} />
         </span>
       </label>

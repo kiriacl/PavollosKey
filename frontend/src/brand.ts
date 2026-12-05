@@ -1,2 +1,2 @@
-export const wordmark = { name: 'Pávollos', accent: 'keys' } as const
-export const productName = wordmark.name + wordmark.accent
+export const wordmark = { name: 'Pávollos', accent: 'Keys' } as const
+export const productName = `${wordmark.name} ${wordmark.accent}`

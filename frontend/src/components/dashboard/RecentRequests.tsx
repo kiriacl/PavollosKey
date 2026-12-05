@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useRecentRequests } from '../../hooks/useRecentRequests'
-import { requestHref } from '../../routes/routes'
+import { panelHref, requestHref } from '../../routes/routes'
 import type { DashboardRequest } from '../../types/dashboard'
 import type { RequestStatus } from '../../types/request'
 import { usingMocks } from '../../services/http'
@@ -20,8 +20,13 @@ export function RecentRequests({ requests }: { requests: DashboardRequest[] }) {
 
   return (
     <section className="dashboard-card recent-requests" aria-labelledby="recent-requests-title">
-      <div className="recent-requests-header">
-        <h2 id="recent-requests-title">Solicitações recentes</h2>
+      <header className="recent-requests-header">
+        <div className="recent-requests-title">
+          <h2 id="recent-requests-title">Solicitações recentes</h2>
+          <a href={panelHref('solicitacoes')} className="text-link">
+            Ver atendimentos <Icon name="arrow" size={15} />
+          </a>
+        </div>
         {requests.length > 0 && (
           <div className="request-filters">
             <label className="request-search">
@@ -62,7 +67,7 @@ export function RecentRequests({ requests }: { requests: DashboardRequest[] }) {
             )}
           </div>
         )}
-      </div>
+      </header>
 
       {filters.total > 0 && (
         <>
@@ -94,7 +99,7 @@ export function RecentRequests({ requests }: { requests: DashboardRequest[] }) {
                   <div>
                     <dt>Ações</dt>
                     <dd>
-                      <a href={requestHref(request.id)} className="text-link" aria-label={`Visualizar ${request.id}`}>
+                      <a href={requestHref(request.id)} className="text-link" aria-label={`Visualizar solicitação de ${request.cliente}`}>
                         Visualizar
                       </a>
                     </dd>

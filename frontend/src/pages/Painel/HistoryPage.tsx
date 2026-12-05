@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { RecordHistory } from '../../components/requests/RecordHistory'
+import { OperationHeading } from '../../components/ui/ModuleHeading'
 import { ReadResult } from '../../components/ui/ReadResult'
 import { useAsyncData } from '../../hooks/useAsyncData'
 import { useProfile } from '../../hooks/useProfile'
@@ -13,8 +14,8 @@ export function HistoryPage() {
   const profile = useProfile()
   const [order, setOrder] = useState(profile?.papel === 'tecnico')
   return (
-    <section className="dashboard-card operation-card">
-      <h2>Eventos por registro</h2>
+    <section className="operation-card">
+      <OperationHeading title="Eventos por registro" icon="history" />
       {profile?.papel !== 'tecnico' && (
         <label className="operation-select">Tipo de registro
           <select value={order ? 'ordem' : 'atendimento'} onChange={(event) => setOrder(event.target.value === 'ordem')}>

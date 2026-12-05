@@ -5,14 +5,14 @@
   position: fixed;
   inset: 0 0 auto auto;
   margin: 0;
-  width: min(20rem, 90vw);
+  width: min(21rem, 90vw);
   max-width: 100%;
   max-height: 100dvh;
   overflow: auto;
   border: 0;
   padding: 0;
   background: var(--night);
-  color: white;
+  color: var(--night-text);
 }
 .menu-dialog::backdrop {
   background: var(--backdrop);
@@ -130,18 +130,6 @@ body:has(.menu-dialog[open]) {
   letter-spacing: -.055em;
 }
 
-.session-top {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.session-top {
-  flex-wrap: wrap;
-  justify-content: space-between;
-}
-
-
 .scope-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -152,6 +140,88 @@ body:has(.menu-dialog[open]) {
 .scope-card p {
   color: var(--muted);
   line-height: 1.55;
+}
+
+.session-page {
+  width: min(64rem, calc(100% - 2.25rem));
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding-block: 1.4rem 2rem;
+}
+
+.session-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: clamp(2rem, 9vh, 6.5rem);
+}
+
+.session-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+}
+
+.session-banner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3rem;
+  padding: clamp(1.7rem, 5vw, 4rem);
+  background:
+    radial-gradient(ellipse at 100% 0%, #2d6650 0%, transparent 64%),
+    var(--night);
+  color: var(--night-text);
+}
+
+.session-banner .icon-tile { border: 1px solid var(--night-line); }
+.session-banner-title {
+  max-width: 14ch;
+  font: 700 clamp(2rem, 4.5vw, 3.6rem)/1 var(--font-display);
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.session-banner p + p {
+  max-width: 30ch;
+  margin-top: .9rem;
+  color: var(--night-muted);
+  line-height: 1.55;
+}
+
+.session-content {
+  min-width: 0;
+  padding: clamp(1.4rem, 4.2vw, 3.4rem);
+}
+
+.session-content h1 {
+  font: 700 clamp(1.8rem, 3.4vw, 2.7rem)/1.05 var(--font-display);
+  letter-spacing: -.045em;
+}
+.session-content > p { margin-block: .65rem 1.6rem; color: var(--muted); font-size: .9rem; }
+.session-content .session-form { margin-block: 0 1.4rem; }
+.session-content .session-form button { justify-self: stretch; margin-top: .3rem; }
+.session-content > .state-box { margin-bottom: 1.4rem; }
+
+.session-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  color: var(--accent);
+  font-size: .86rem;
+  font-weight: 700;
+}
+.session-back svg { rotate: 180deg; }
+.session-back:hover { text-decoration: underline; text-underline-offset: .25rem; }
+
+@media (max-width: 42rem) {
+  .session-layout { grid-template-columns: 1fr; }
+  .session-banner { display: none; }
 }
 
 @media (max-width: 48rem) {

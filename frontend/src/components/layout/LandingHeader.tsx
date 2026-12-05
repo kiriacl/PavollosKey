@@ -27,7 +27,7 @@ export function LandingHeader() {
   }, [])
 
   const links = (
-    <nav className="landing-nav" aria-label="Seções da apresentação">
+    <nav className="landing-nav" aria-label="Navegação principal">
       {sections.map((section) => (
         <a
           key={section.id}
@@ -47,8 +47,8 @@ export function LandingHeader() {
         <div className="desktop-links">{links}</div>
         <div className="header-actions">
           <ThemeToggle />
-          <a href={panelHref()} className="button button-secondary header-access" aria-label="Acessar painel">
-            <span>Painel</span>
+          <a href={panelHref()} className="button button-secondary header-access" aria-label="Entrar no painel">
+            <span>Entrar no painel</span>
             <Icon name="diagonal" size={15} />
           </a>
           <MobileMenu title="Navegação">{links}</MobileMenu>

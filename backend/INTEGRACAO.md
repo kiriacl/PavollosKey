@@ -150,3 +150,15 @@ As rotas exigem perfil comercial ativo. Requerem a migração `007_visitas_estoq
 | `POST /api/estoque/materiais/:id/movimentacoes` | `tipo` (`entrada` ou `saida`), `quantidade` inteira positiva, `motivo` |
 
 O cadastro e o reagendamento de visitas exigem atendimento aberto. Visitas realizadas ou canceladas permanecem no histórico da agenda. O material começa com saldo zero. Cada movimentação atualiza o saldo e grava um evento na mesma transação. Uma saída acima do saldo é recusada.
+
+## Histórico por categoria
+
+| Método e caminho | Papel | Entrada | Sucesso |
+| --- | --- | --- | --- |
+| `GET /api/historico` | Equipe | `categoria` e paginação | `200 RegistroHistorico[]` |
+| `GET /api/atendimentos/:id/resultado-visita` | Comercial | — | `200 ResultadoVisita` |
+| `POST /api/atendimentos/:id/resultado-visita` | Comercial | `{ resultado_visita }` | `200 ResultadoVisita` |
+
+`categoria` aceita `servico_aprovado`, `somente_visita` ou `visita_cancelada`. Cada `RegistroHistorico` tem `id`, `tipo` (`atendimento` ou `ordem`), `descricao`, `cliente_nome` e `ocorrido_em`. Para o papel técnico, o serviço aprovado mostra as ordens atribuídas à sessão e as demais categorias retornam uma lista vazia.
+
+`ResultadoVisita` contém `resultado_visita` e `pode_registrar`. Registre `somente_visita` em um atendimento encerrado ou `visita_cancelada` em um cancelado, ambos sem serviço aprovado. O resultado de uma visita cancelada só pode ser alterado pelo proprietário. Envie `null` para remover a classificação da visita.
