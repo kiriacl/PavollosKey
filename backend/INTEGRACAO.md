@@ -70,6 +70,8 @@ Com `VITE_API_BASE_URL` vazia, o painel usa a demonstração. Com `/api`, o fron
 
 ## Clientes e atendimentos
 
+Para a futura integração com o n8n, o painel reconhece e filtra **Telegram** quando a API de listagem e detalhe de atendimentos devolve `canal_entrada: "telegram"`. O workflow pode guardar as mensagens em uma caixa de entrada própria, mas elas só aparecem em **Solicitações** depois de virarem atendimentos acessíveis pela API. Cada atendimento precisa estar associado a um cliente e conter uma descrição. A criação manual continua aceitando os canais da tabela abaixo. O esquema vigente ainda não aceita `telegram`; a alteração do banco e o caminho de ingestão devem ser combinados com quem mantém o workflow.
+
 Rotas comerciais, exceto a ação de cancelar atendimento, que exige proprietário.
 
 | Método e caminho | Entrada | Sucesso |

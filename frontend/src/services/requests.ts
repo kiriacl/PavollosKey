@@ -20,7 +20,7 @@ function readRequest(value: unknown): ServiceRequest {
   const { id, cliente_id, descricao, canal_entrada, status, criado_em, atualizado_em } = data
   if (
     !isText(id) || id === '.' || id === '..' || !isText(cliente_id) || !isText(descricao)
-    || (canal_entrada !== 'presencial' && canal_entrada !== 'whatsapp')
+    || (canal_entrada !== 'presencial' && canal_entrada !== 'whatsapp' && canal_entrada !== 'telegram')
     || (status !== 'aberto' && status !== 'encerrado' && status !== 'cancelado')
     || !isTimestamp(criado_em) || !isTimestamp(atualizado_em)
   ) {

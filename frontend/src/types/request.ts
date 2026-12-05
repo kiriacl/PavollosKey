@@ -1,6 +1,6 @@
 // Códigos provisórios compartilhados com o Dashboard.
 export const requestStatuses = ['pendente', 'em_atendimento', 'resolvida', 'cancelada'] as const
-export const requestOrigins = ['presencial', 'telefone', 'whatsapp', 'site'] as const
+export const requestOrigins = ['presencial', 'telefone', 'whatsapp', 'site', 'telegram'] as const
 
 export type RequestStatus = (typeof requestStatuses)[number]
 export type RequestOrigin = (typeof requestOrigins)[number]
@@ -10,6 +10,7 @@ export const requestOriginLabels: Record<RequestOrigin, string> = {
   telefone: 'Telefone',
   whatsapp: 'WhatsApp',
   site: 'Site',
+  telegram: 'Telegram',
 }
 
 export interface RequestInput {

@@ -7,7 +7,7 @@ import { isRequestOrigin, requestOriginLabels, type RequestInput, type ServiceRe
 import { isCivilDate, todayInSaoPaulo } from '../../utils/dates'
 import { formatPhone } from '../clients/clientFormat'
 import { RequestField } from './RequestField'
-import { visibleRequestOrigins } from './requestStatusLabels'
+import { manualRequestOrigins } from './requestStatusLabels'
 
 interface RequestFormProps {
   clients: ReadonlyMap<string, Client>
@@ -102,7 +102,7 @@ export function RequestForm({ clients, request, saving, onSaving, onSaved, onCan
               change('origem', isRequestOrigin(origin) ? origin : '')
             }}>
               <option value="">Selecione uma origem</option>
-              {visibleRequestOrigins.map((origin) => <option key={origin} value={origin}>{requestOriginLabels[origin]}</option>)}
+              {manualRequestOrigins.map((origin) => <option key={origin} value={origin}>{requestOriginLabels[origin]}</option>)}
             </select>
           )}
         </RequestField>

@@ -9,4 +9,7 @@ export const requestStatusLabels: Record<RequestStatus, string> = {
 }
 
 export const visibleRequestStatuses = usingMocks ? requestStatuses : (['pendente', 'resolvida', 'cancelada'] as const)
-export const visibleRequestOrigins = usingMocks ? requestOrigins : (['presencial', 'whatsapp'] as const)
+export const manualRequestOrigins = usingMocks
+  ? requestOrigins.filter((origin) => origin !== 'telegram')
+  : (['presencial', 'whatsapp'] as const)
+export const visibleRequestOrigins = [...manualRequestOrigins, 'telegram'] as const
