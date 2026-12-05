@@ -5,10 +5,12 @@ import { RequestTable } from '../../components/requests/RequestTable'
 import { DataState } from '../../components/ui/DataState'
 import { Icon } from '../../components/ui/Icon'
 import { ModuleHeading } from '../../components/ui/ModuleHeading'
+import { useProfile } from '../../hooks/useProfile'
 import { useRequests } from '../../hooks/useRequests'
 import { panelHref, parseRoute } from '../../routes/routes'
 import { usingMocks } from '../../services/http'
 import type { ServiceRequest } from '../../types/request'
+import { TelegramReviews } from './TelegramReviews'
 import './requests.css'
 
 function linkedSelection(id?: string, create = false): RequestSelection | null {
@@ -17,6 +19,7 @@ function linkedSelection(id?: string, create = false): RequestSelection | null {
 
 export function RequestsPage({ requestId, create = false }: { requestId?: string; create?: boolean }) {
   const list = useRequests()
+  const profile = useProfile()
   const [selection, setSelection] = useState<RequestSelection | null>(() => linkedSelection(requestId, create))
   const [previous, setPrevious] = useState({ requestId, create })
   const [notice, setNotice] = useState('')
@@ -77,6 +80,7 @@ export function RequestsPage({ requestId, create = false }: { requestId?: string
         </button>
       </ModuleHeading>
       <p className={notice ? 'form-notice' : 'sr-only'} role="status">{notice}</p>
+      {!usingMocks && (profile?.papel === 'proprietario' || profile?.papel === 'auxiliar') && <TelegramReviews />}
       {list.result.status === 'loading' && <DataState status="loading" message="Carregando as solicitações e os clientes…" />}
       {list.result.status === 'error' && (
         <DataState status="error" message="Não foi possível carregar as solicitações ou os clientes. Confira a conexão."
